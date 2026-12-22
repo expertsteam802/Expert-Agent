@@ -172,7 +172,7 @@ export function accountFailure(error: unknown): Failed {
 function fail(
   reason: AccountFailureReason,
   retryAfterSeconds?: number,
-  message = "Kilo managed account operation failed",
+  message = "DevStudio managed account operation failed",
 ) {
   return new AccountError(message, reason, retryAfterSeconds)
 }
@@ -383,7 +383,7 @@ export function managedAccount(
                 instructions:
                   value.kind === "device"
                     ? `Open URL and enter code: ${value.code}`
-                    : "Open URL to sign in to your Kilo account.",
+                    : "Open URL to sign in to your DevStudio account.",
                 ...(reconnect && value.kind === "device"
                   ? {
                       expiresAt: Math.min(
@@ -1105,7 +1105,7 @@ export function managedAccount(
       throw fail("inactive")
     const { grant, oauth, organization, policy, organizationRequired, version: stamp } = snapshot.lease
     if (organizationRequired && !policy) {
-      throw fail("organization_access_blocked", undefined, "Authorize your required Kilo organization to continue")
+      throw fail("organization_access_blocked", undefined, "Authorize your required DevStudio organization to continue")
     }
     // An unversioned caller binds to the tenant it started with: a refresh of the same lease keeps it current,
     // while a cleared or switched organization selection does not.
@@ -1440,7 +1440,7 @@ export function managedAccount(
     checkLiveConnectBinding(binding)
     if (leaseVersion(lease) !== binding.accountVersion) throw fail("inactive")
     if (lease.organizationRequired && !lease.policy) {
-      throw fail("organization_access_blocked", undefined, "Authorize your required Kilo organization to continue")
+      throw fail("organization_access_blocked", undefined, "Authorize your required DevStudio organization to continue")
     }
     return lease
   }
@@ -1467,7 +1467,7 @@ export function managedAccount(
     const lease = cached?.lease
     if (!lease || leaseVersion(lease) !== status.version) throw fail("inactive")
     if (lease.organizationRequired && !lease.policy) {
-      throw fail("organization_access_blocked", undefined, "Authorize your required Kilo organization to continue")
+      throw fail("organization_access_blocked", undefined, "Authorize your required DevStudio organization to continue")
     }
     const binding = { accountVersion: status.version, environment: env, owner: ingestOwnerId(env, lease.grant.sub) }
     const owner = state
