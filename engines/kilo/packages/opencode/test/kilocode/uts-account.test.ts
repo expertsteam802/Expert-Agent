@@ -612,7 +612,7 @@ test("browser organization selection reports an unavailable callback listener", 
   )
   await rejects(
     oauth.acquirePolicy(org, grant, () => {}, async () => {}, signal, async () => {}),
-    /Kilo callback listener unavailable/,
+    /DevStudio callback listener unavailable/,
   )
   expect(requests).toEqual([])
 })
