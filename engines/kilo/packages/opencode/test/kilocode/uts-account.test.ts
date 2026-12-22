@@ -1742,7 +1742,7 @@ test("a grant without the event scope gives a sign-in remedy", async () => {
   const base = managedEventServiceBase("development")
   if (!base) throw new Error("No development event endpoint")
   await expect(oauth.eventTicket(grant, base, signal, () => {})).rejects.toThrow(
-    "run `kilo account logout` and `kilo account login`",
+    "run `expert-agent account logout` and `expert-agent account login`",
   )
 })
 
