@@ -27,7 +27,7 @@ const Record = z.discriminatedUnion("phase", [
   z.strictObject({ phase: z.literal("revoking"), refresh: RefreshToken, policy: PolicyGrant.optional() }),
 ])
 type Record = z.infer<typeof Record>
-/** A credential record as stored for one Kilo account; consumers use this instead of an inferred helper type. */
+/** A credential record as stored for one DevStudio account; consumers use this instead of an inferred helper type. */
 export type AccountRecord = Record
 const Handle = z.string().uuid()
 const Metadata = z.object({
@@ -148,7 +148,7 @@ async function acquireInProcessLock(lockPath: string, deadline: number, busyMess
  */
 export async function withVaultKeyLock<T>(vault: string, run: () => Promise<T>): Promise<T> {
   const lockPath = join(vault, ".key.lock.sqlite")
-  const busyMessage = "Another Kilo process is creating the account vault key"
+  const busyMessage = "Another DevStudio process is creating the account vault key"
   const deadline = performance.now() + VAULT_LOCK_WAIT_MS
   const releaseInProcess = await acquireInProcessLock(lockPath, deadline, busyMessage)
   try {
@@ -249,7 +249,7 @@ async function protect(file: string) {
   try {
     const stat = await fd.stat()
     if (!stat.isFile() || (process.getuid && (stat.uid !== process.getuid() || (stat.mode & 0o077) !== 0))) {
-      throw new AccountError("Kilo account store is not private", "store_unavailable")
+      throw new AccountError("DevStudio account store is not private", "store_unavailable")
     }
   } finally {
     await fd.close()
@@ -264,7 +264,7 @@ export function accountStoreVersion(dir: string, env: Environment): string | nul
     const stat = lstatSync(file, { throwIfNoEntry: false })
     if (!stat) return null
     if (!stat.isFile() || (process.getuid && (stat.uid !== process.getuid() || (stat.mode & 0o077) !== 0))) {
-      throw new AccountError("Kilo account metadata is not private", "store_unavailable")
+      throw new AccountError("DevStudio account metadata is not private", "store_unavailable")
     }
   }
   using metadata = openReadonly(file)
@@ -285,7 +285,7 @@ async function privateMetadata(path: string) {
     !stat.isFile() ||
     (process.getuid && (stat.uid !== process.getuid() || (stat.mode & 0o077) !== 0))
   ) {
-    throw new AccountError("Kilo account metadata is not private", "store_unavailable")
+    throw new AccountError("DevStudio account metadata is not private", "store_unavailable")
   }
 }
 
@@ -320,7 +320,7 @@ export async function withAccountStore<T>(
   lockTimeoutMs = ACCOUNT_LOCK_WAIT_MS,
 ) {
   const lockPath = join(dir, env + ".lock.sqlite")
-  const busyMessage = "Another Kilo account operation is running"
+  const busyMessage = "Another DevStudio account operation is running"
   const boundedTimeout = Number.isFinite(lockTimeoutMs) && lockTimeoutMs >= 0 ? lockTimeoutMs : ACCOUNT_LOCK_WAIT_MS
   const deadline = performance.now() + boundedTimeout
   const releaseInProcess = await acquireInProcessLock(lockPath, deadline, busyMessage)
@@ -330,7 +330,7 @@ export async function withAccountStore<T>(
       await mkdir(dir, { recursive: true, mode: 0o700 })
       const stat = await lstat(dir)
       if (!stat.isDirectory() || (process.getuid && (stat.uid !== process.getuid() || (stat.mode & 0o077) !== 0))) {
-        throw new AccountError("Kilo account directory is not private", "store_unavailable")
+        throw new AccountError("DevStudio account directory is not private", "store_unavailable")
       }
     }
     await protect(lockPath)
@@ -491,7 +491,7 @@ function credentialStore(
     const raw = await native(env, handle).read(signal)
     if (raw === undefined) return undefined
     const parsed = Record.safeParse(JSON.parse(raw))
-    if (!parsed.success) throw new AccountError("Invalid Kilo account credential record")
+    if (!parsed.success) throw new AccountError("Invalid DevStudio account credential record")
     return parsed.data
   }
 
@@ -534,7 +534,7 @@ function credentialStore(
     },
     fenceRevocation() {
       if (!metadata.run("UPDATE account SET revoking = 1 WHERE id = 1 AND handle IS NOT NULL").changes) {
-        throw new AccountError("Kilo account credential is missing", "store_unavailable")
+        throw new AccountError("DevStudio account credential is missing", "store_unavailable")
       }
     },
     async read(signal, operation) {
@@ -556,7 +556,7 @@ function credentialStore(
       }
       if (!record) {
         throw new AccountError(
-          "The saved Kilo credential is missing; run account logout to recover the account, then sign in again",
+          "The saved DevStudio credential is missing; run account logout to recover the account, then sign in again",
           "store_inconsistent",
         )
       }
@@ -684,7 +684,7 @@ function credentialStore(
       signal?.throwIfAborted()
       const subject = record.phase === "active" ? verified : undefined
       if (record.phase === "active" && subject === undefined) {
-        throw new AccountError("Kilo account publish requires a verified subject", "store_unavailable")
+        throw new AccountError("DevStudio account publish requires a verified subject", "store_unavailable")
       }
       verified = undefined
       const previous = publish(handle, subject, pendingBackend)
@@ -702,7 +702,7 @@ function credentialStore(
       )
       for (const { handle } of retired) await cleanup(handle, true, signal)
       if (metadata.query("SELECT 1 FROM retired WHERE confirmed = 1 LIMIT 1").get()) {
-        throw new AccountError("Kilo sign-out cleanup is pending; run account logout again")
+        throw new AccountError("DevStudio sign-out cleanup is pending; run account logout again")
       }
       const clearPointer = metadata.transaction(() => {
         metadata.run("UPDATE account SET handle = NULL, revoking = 0, backend = NULL WHERE id = 1")
