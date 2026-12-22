@@ -66,10 +66,8 @@ export function DialogKiloProfile(props: DialogKiloProfileProps) {
       ? `$${props.balance.balance.toFixed(2)}`
       : null
 
-  // Generate usage URL based on organization context
-  const usageUrl = props.currentOrgId
-    ? `https://app.kilo.ai/organizations/${props.currentOrgId}/usage-details`
-    : "https://app.kilo.ai/usage"
+  // Account and usage management are handled by DevStudio.
+  const usageUrl = "https://expertsteam.giize.com"
 
   return (
     <box paddingLeft={2} paddingRight={2} gap={1}>
@@ -102,9 +100,9 @@ export function DialogKiloProfile(props: DialogKiloProfileProps) {
         )}
         <box marginTop={1}>
           <box flexDirection="row">
-            <text fg={theme.text}>Usage Details: </text>
+            <text fg={theme.text}>DevStudio: </text>
             <Link href={usageUrl} fg={theme.primary}>
-              Open usage details
+              Open DevStudio
             </Link>
           </box>
         </box>
