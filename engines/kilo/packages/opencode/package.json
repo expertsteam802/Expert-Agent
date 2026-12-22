@@ -18,7 +18,8 @@
   },
   "bin": {
     "kilo": "./bin/kilo",
-    "kilocode": "./bin/kilo"
+    "kilocode": "./bin/kilo",
+    "expert-agent": "./bin/kilo"
   },
   "exports": {
     "./*": "./src/*.ts"
