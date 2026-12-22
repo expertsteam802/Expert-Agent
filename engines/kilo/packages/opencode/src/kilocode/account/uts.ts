@@ -156,7 +156,7 @@ export function managedGatewayBase(env: Environment): string {
   return location(env).gateway
 }
 
-/** The Kilo API REST origin the managed bearer may target for account operations. */
+/** The DevStudio API REST origin the managed bearer may target for account operations. */
 export function managedApiBase(env: Environment): string {
   return new URL(location(env).api).origin
 }
@@ -206,26 +206,26 @@ export class AccountError extends Error {
 
 export class GatewayReauthorizationRequired extends AccountError {
   constructor() {
-    super("Sign out of Kilo and sign in again to authorize Kilo Gateway.")
+    super("Sign out of DevStudio and sign in again to authorize DevStudio Gateway.")
   }
 }
 
 export class SessionIngestReauthorizationRequired extends AccountError {
   constructor() {
-    super("To reconnect session sync, run `kilo account logout` and `kilo account login`.")
+    super("To reconnect session sync, run `expert-agent account logout` and `expert-agent account login`.")
   }
 }
 
 export class EventsReauthorizationRequired extends AccountError {
   constructor() {
-    super("To share which sessions you are viewing, run `kilo account logout` and `kilo account login`.")
+    super("To share which sessions you are viewing, run `expert-agent account logout` and `expert-agent account login`.")
   }
 }
 
 export class AutoRoutingReauthorizationRequired extends AccountError {
   constructor() {
     super(
-      "To use custom auto routers, run `kilo account logout` and `kilo account login` so this device can authorize auto routing.",
+      "To use custom auto routers, run `expert-agent account logout` and `expert-agent account login` so this device can authorize auto routing.",
       "reconnect_required",
     )
   }
@@ -234,7 +234,7 @@ export class AutoRoutingReauthorizationRequired extends AccountError {
 /** An organization balance mint that did not bind to the selected organization; the caller falls back to personal. */
 class OrgBalanceMismatch extends AccountError {
   constructor() {
-    super("Kilo organization balance token does not match the selected organization")
+    super("DevStudio organization balance token does not match the selected organization")
   }
 }
 
@@ -373,8 +373,8 @@ class OAuthError extends AccountError {
   ) {
     super(
       status === 503 && code === "temporarily_unavailable"
-        ? "Kilo sign-in is temporarily unavailable; try again later"
-        : "Kilo sign-in request failed (HTTP " + status + ", " + code + ")",
+        ? "DevStudio sign-in is temporarily unavailable; try again later"
+        : "DevStudio sign-in request failed (HTTP " + status + ", " + code + ")",
       "unavailable",
       status === 503 && retryAfter > 0 ? Math.min(MAX_RETRY_AFTER_SECONDS, Math.ceil(retryAfter / 1000)) : undefined,
     )
@@ -394,19 +394,19 @@ const consentRequired: readonly string[] = ["interaction_required", "invalid_sco
 
 function signInRefusal(flow: "device" | "browser", description?: string): AccountError {
   if (!description || description === "the user denied the device" || description === "the user denied the request")
-    return new AccountError(`Kilo ${flow} sign-in was denied`, "denied")
-  return new AccountError(`Kilo ${flow} sign-in was refused: ${description}`, "denied")
+    return new AccountError(`DevStudio ${flow} sign-in was denied`, "denied")
+  return new AccountError(`DevStudio ${flow} sign-in was refused: ${description}`, "denied")
 }
 
 function checked<S extends z.ZodType>(schema: S, data: unknown): z.output<S> {
   const result = schema.safeParse(data)
-  if (!result.success) throw new AccountError("Invalid response from Kilo")
+  if (!result.success) throw new AccountError("Invalid response from DevStudio")
   return result.data
 }
 
 async function json(response: Response): Promise<unknown> {
   return response.json().catch(() => {
-    throw new AccountError("Invalid response from Kilo")
+    throw new AccountError("Invalid response from DevStudio")
   })
 }
 
@@ -417,7 +417,7 @@ function digest(value: string) {
 function signer(key: string) {
   const privateKey = createPrivateKey({ key: Buffer.from(key, "base64url"), type: "pkcs8", format: "der" })
   const pub = createPublicKey(privateKey).export({ format: "jwk" })
-  if (pub.kty !== "EC" || pub.crv !== "P-256" || !pub.x || !pub.y) throw new AccountError("Invalid Kilo device key")
+  if (pub.kty !== "EC" || pub.crv !== "P-256" || !pub.x || !pub.y) throw new AccountError("Invalid DevStudio device key")
   const jwk = { crv: pub.crv, kty: pub.kty, x: pub.x, y: pub.y }
   const encode = (data: object) => Buffer.from(JSON.stringify(data)).toString("base64url")
   const header = encode({ typ: "dpop+jwt", alg: "ES256", jwk })
@@ -470,7 +470,7 @@ function scopedRequestFailure(error: unknown): unknown {
   if (error.status === 429 || error.status >= 500) {
     const seconds = Math.min(MAX_RETRY_AFTER_SECONDS, Math.ceil(error.retryAfter / 1000))
     return new AccountError(
-      "Kilo token service could not complete the request",
+      "DevStudio token service could not complete the request",
       error.status === 429 ? "rate_limited" : "unavailable",
       seconds || (error.status === 429 ? 60 : undefined),
     )
@@ -663,7 +663,7 @@ export function client(
       ) {
         const seconds = Math.min(MAX_RETRY_AFTER_SECONDS, Math.ceil(retry / 1000) || 60)
         throw new AccountError(
-          "Kilo sign-in is rate-limited; retry in " + seconds + " seconds",
+          "DevStudio sign-in is rate-limited; retry in " + seconds + " seconds",
           "rate_limited",
           seconds,
         )
@@ -688,7 +688,7 @@ export function client(
       issued.scope !== target.scope ||
       answer.scope !== target.scope
     ) {
-      throw new AccountError("Unexpected Kilo token selection")
+      throw new AccountError("Unexpected DevStudio token selection")
     }
     // The pinned issuer delivers these routing claims over TLS; the receiver verifies the signature.
     const claims = checked(
@@ -702,7 +702,7 @@ export function client(
       claims.aud !== target.audience ||
       claims.scope !== target.scope
     ) {
-      throw new AccountError("Unexpected Kilo token binding")
+      throw new AccountError("Unexpected DevStudio token binding")
     }
     return {
       answer,
@@ -761,7 +761,7 @@ export function client(
       (challenge.verification_uri_complete !== undefined &&
         challenge.verification_uri_complete !== verify + "#user_code=" + challenge.user_code)
     ) {
-      throw new AccountError("Unexpected Kilo device verification URL")
+      throw new AccountError("Unexpected DevStudio device verification URL")
     }
     const deadline = started + challenge.expires_in * 1000
     display({
@@ -780,25 +780,25 @@ export function client(
     let delay = interval
     for (;;) {
       try {
-        if (delay >= deadline - Date.now()) throw new AccountError("Kilo device code expired", "expired")
+        if (delay >= deadline - Date.now()) throw new AccountError("DevStudio device code expired", "expired")
         await wait(delay, pollSignal)
         return await tokens(params, device, pollSignal, target)
       } catch (error) {
         signal.throwIfAborted()
-        if (pollSignal.aborted) throw new AccountError("Kilo device code expired", "expired")
+        if (pollSignal.aborted) throw new AccountError("DevStudio device code expired", "expired")
         if (error instanceof OAuthError) {
           if (error.status === 400 && error.code === "access_denied") {
             if (org !== undefined && error.description === "the account cannot authorize") {
               throw new AccountContextError({
                 reason: "organization_access_blocked",
                 message:
-                  "Kilo could not authorize this account for the selected organization. Use the same Kilo account in your browser and complete organization SSO if required. If it still fails, ask an organization admin to verify your access.",
+                  "DevStudio could not authorize this account for the selected organization. Use the same DevStudio account in your browser and complete organization SSO if required. If it still fails, ask an organization admin to verify your access.",
               })
             }
             throw signInRefusal("device", error.description)
           }
           if (error.status === 400 && error.code === "expired_token")
-            throw new AccountError("Kilo device code expired", "expired")
+            throw new AccountError("DevStudio device code expired", "expired")
           if ((error.status === 400 || error.status === 429) && error.code === "slow_down") interval += 5000
           else if (
             !(
@@ -842,16 +842,16 @@ export function client(
       )
       if (code) issued = await redeem(code, device, signal, policyTarget)
       else if (kind === "auto") issued = await deviceLogin(ask, org, device, display, signal, policyTarget)
-      else throw new AccountError("Kilo callback listener unavailable")
+      else throw new AccountError("DevStudio callback listener unavailable")
     }
     const { answer, sub, sid, org: issuedOrg } = issued
     const policy = PolicyGrant.safeParse({ org, sub, sid, refresh: answer.refresh_token, key: grant.key })
-    if (!policy.success) throw new AccountError("Unexpected Kilo organization grant")
+    if (!policy.success) throw new AccountError("Unexpected DevStudio organization grant")
     const authorized = sub === grant.sub && issuedOrg === org && answer.refresh_token_expires_in !== undefined
     await receive(policy.data, authorized)
     if (!authorized) {
       throw new AccountError(
-        "Kilo did not authorize the selected organization for the signed-in account",
+        "DevStudio did not authorize the selected organization for the signed-in account",
         sub !== grant.sub ? "account_mismatch" : "denied",
       )
     }
@@ -868,10 +868,10 @@ export function client(
   ) {
     const device = signer(key)
     function complete({ answer, sub, sid, org }: Issued) {
-      if (org !== undefined) throw new AccountError("Unexpected Kilo token binding")
-      if (!answer.refresh_token_expires_in) throw new AccountError("Kilo did not issue a refresh grant")
+      if (org !== undefined) throw new AccountError("Unexpected DevStudio token binding")
+      if (!answer.refresh_token_expires_in) throw new AccountError("DevStudio did not issue a refresh grant")
       const grant = Grant.safeParse({ sub, sid, refresh: answer.refresh_token, key })
-      if (!grant.success) throw new AccountError("Unexpected Kilo refresh grant binding")
+      if (!grant.success) throw new AccountError("Unexpected DevStudio refresh grant binding")
       return grant.data
     }
     const code =
@@ -882,7 +882,7 @@ export function client(
             throw error
           })
         : undefined
-    if (kind === "browser" && !code && !browserFallback) throw new AccountError("Kilo callback listener unavailable")
+    if (kind === "browser" && !code && !browserFallback) throw new AccountError("DevStudio callback listener unavailable")
     if (code) return complete(await redeem(code, device, signal))
     return complete(await deviceLogin(grantScope, undefined, device, display, signal))
   }
@@ -896,7 +896,7 @@ export function client(
     )
     if (!result.active) return false
     if (result.iss !== where.issuer || result.sid !== grant.sid || result.sub !== grant.sub)
-      throw new AccountError("Unexpected Kilo grant binding")
+      throw new AccountError("Unexpected DevStudio grant binding")
     if (options?.checkLocalExpiry !== false && result.exp <= Date.now() / 1000) return false
     return true
   }
@@ -906,7 +906,7 @@ export function client(
     const deadline = Date.now() + HTTP_TIMEOUT
     const revokeSignal = AbortSignal.any([signal, AbortSignal.timeout(HTTP_TIMEOUT)])
     const response = await retryUnavailable(() => post("/revoke", params, revokeSignal), deadline, revokeSignal, wait)
-    if (response.status !== 200) throw new AccountError("Kilo did not acknowledge revocation")
+    if (response.status !== 200) throw new AccountError("DevStudio did not acknowledge revocation")
   }
 
   async function mintScopedToken(
@@ -957,7 +957,7 @@ export function client(
           if (error.code === "invalid_scope" || (error.code === "invalid_grant" && bound !== undefined && !sent)) {
           throw new AccountError(
             bound === undefined
-              ? "Sign out of Kilo and sign in again to authorize hosted sessions"
+              ? "Sign out of DevStudio and sign in again to authorize hosted sessions"
               : "Authorize the selected organization again to use hosted sessions",
             "reconnect_required",
           )
@@ -969,7 +969,7 @@ export function client(
           )
         }
         if (error.status === 403 || error.code === "invalid_target" || error.code === "access_denied") {
-          throw new AccountError("Kilo refused hosted session access", "denied")
+          throw new AccountError("DevStudio refused hosted session access", "denied")
         }
       }
       if (destination === "ingest" && error instanceof OAuthError && error.code === "invalid_scope") {
@@ -985,24 +985,24 @@ export function client(
       ) {
         if (error.code === "invalid_scope") throw new AutoRoutingReauthorizationRequired()
         if (error.status === 403 || error.code === "invalid_target")
-          throw new AccountError("Kilo refused auto-routing access for this account", "denied")
+          throw new AccountError("DevStudio refused auto-routing access for this account", "denied")
       }
       if (destination === "session-read" && error instanceof OAuthError) {
         if (error.code === "invalid_scope" || (error.code === "invalid_grant" && bound !== undefined && !sent)) {
           throw new AccountError(
             bound !== undefined && !sent
               ? "Authorize the selected organization again to read cloud sessions."
-              : "Reconnect your Kilo account to read cloud sessions.",
+              : "Reconnect your DevStudio account to read cloud sessions.",
             "reconnect_required",
           )
         }
         if (error.code === "interaction_required")
           throw new AccountError("Authorize the selected organization to read cloud sessions.", "organization_access_blocked")
         if (error.status === 403 || error.code === "invalid_target" || error.code === "access_denied")
-          throw new AccountError("Kilo refused cloud session access", "denied")
+          throw new AccountError("DevStudio refused cloud session access", "denied")
       }
       if (!(destination === "org-balance" && !sent) && error instanceof OAuthError && error.code === "invalid_grant")
-        throw new AccountError("Kilo sign-in is inactive; run account logout before signing in again", "inactive")
+        throw new AccountError("DevStudio sign-in is inactive; run account logout before signing in again", "inactive")
       if (
         (destination === "live" || destination === "roster" || destination === "registration") &&
         error instanceof OAuthError &&
@@ -1010,7 +1010,7 @@ export function client(
         error.status < 500 &&
         error.status !== 429
       )
-        throw new AccountError("Kilo refused the relay credential exchange", "reconnect_required")
+        throw new AccountError("DevStudio refused the relay credential exchange", "reconnect_required")
       throw scopedRequestFailure(error)
     })
     if (
@@ -1020,14 +1020,14 @@ export function client(
       sid !== grant.sid
     ) {
       if (destination === "org-balance") throw new OrgBalanceMismatch()
-      throw new AccountError("Unexpected Kilo grant binding")
+      throw new AccountError("Unexpected DevStudio grant binding")
     }
     if (issuedOrg !== bound) {
       if (hostedScopes.some((scope) => scope === destination) || destination === SESSION_READ_SCOPE) {
-        throw new AccountError("Kilo issued a hosted credential for a different organization", "account_mismatch")
+        throw new AccountError("DevStudio issued a hosted credential for a different organization", "account_mismatch")
       }
       if (destination === "org-balance") throw new OrgBalanceMismatch()
-      throw new AccountError("Unexpected Kilo grant binding")
+      throw new AccountError("Unexpected DevStudio grant binding")
     }
     signal.throwIfAborted()
     return { access: answer.access_token, expiresAt }
@@ -1112,14 +1112,14 @@ export function client(
         (response.status === 401 && challenge === 'Bearer error="invalid_token"') ||
         (response.status === 403 && challenge?.startsWith('Bearer error="insufficient_scope"'))
       ) {
-        throw new AccountError("Kilo personal receiver does not accept this account mode", "not_available_in_this_mode")
+        throw new AccountError("DevStudio personal receiver does not accept this account mode", "not_available_in_this_mode")
       }
       if (response.status === 401) {
         if (!(await status(grant, signal)))
-          throw new AccountError("Kilo sign-in is inactive; run account logout before signing in again", "inactive")
-        throw new AccountError("Kilo personal receiver does not accept this account mode", "not_available_in_this_mode")
+          throw new AccountError("DevStudio sign-in is inactive; run account logout before signing in again", "inactive")
+        throw new AccountError("DevStudio personal receiver does not accept this account mode", "not_available_in_this_mode")
       }
-      throw new AccountError("Kilo personal receiver request failed")
+      throw new AccountError("DevStudio personal receiver request failed")
     }
     return { value: await json(response), expiresAt: token.expiresAt }
   }
@@ -1127,7 +1127,7 @@ export function client(
   async function profile(grant: Grant, signal: AbortSignal, check?: () => void) {
     const { value, expiresAt } = await personalReceiver(grant, "profile", signal, check)
     const { id, email, name } = checked(Profile, value).user
-    if (id !== grant.sub) throw new AccountError("Unexpected Kilo profile identity")
+    if (id !== grant.sub) throw new AccountError("Unexpected DevStudio profile identity")
     return { profile: { email, name }, expiresAt }
   }
 
@@ -1143,7 +1143,7 @@ export function client(
       signal,
     )
     if (result.state.status === "available" && result.account !== grant.sub)
-      throw new AccountError("Unexpected Kilo profile identity", "account_mismatch")
+      throw new AccountError("Unexpected DevStudio profile identity", "account_mismatch")
     return { ...result, expiresAt: Math.min(result.expiresAt, expiresAt) }
   }
 
@@ -1165,7 +1165,7 @@ export function client(
             error.code === "invalid_request" ||
             error.code === "invalid_target" ||
             (!shared && error.code === "invalid_grant"))) ||
-        (error instanceof AccountError && error.message.startsWith("Unexpected Kilo"))
+        (error instanceof AccountError && error.message.startsWith("Unexpected DevStudio"))
       )
         return undefined
       throw error
@@ -1187,7 +1187,7 @@ export function client(
       await response.body?.cancel().catch(() => undefined)
     }
     if (response.status === 401 || response.status === 403) return undefined
-    if (!response.ok) throw new AccountError("Kilo organization balance request failed")
+    if (!response.ok) throw new AccountError("DevStudio organization balance request failed")
     return checked(Balance, await json(response))
   }
 
@@ -1238,7 +1238,7 @@ export function client(
       url.password ||
       !url.pathname.startsWith("/api/v1/")
     ) {
-      throw new AccountError("Kilo Gateway request has an unexpected destination")
+      throw new AccountError("DevStudio Gateway request has an unexpected destination")
     }
     const token = await scopedToken(grant, "gateway", signal).catch((error: unknown) => {
       if (
@@ -1246,7 +1246,7 @@ export function client(
         error instanceof OAuthError &&
         (error.status === 400 || error.status === 401 || error.status === 403)
       ) {
-        throw new AccountError("Kilo refused to authorize codebase indexing", "not_available_in_this_mode")
+        throw new AccountError("DevStudio refused to authorize codebase indexing", "not_available_in_this_mode")
       }
       throw error
     })
@@ -1369,7 +1369,7 @@ export function client(
     if (!destination) {
       if (!managedAutoRoutingBase(env))
         throw new AccountError("Auto routing is unavailable in staging", "not_available_in_this_mode")
-      throw new AccountError("Kilo auto routing request has an unexpected destination")
+      throw new AccountError("DevStudio auto routing request has an unexpected destination")
     }
     const token = await scopedToken(grant, destination, signal)
     signal.throwIfAborted()
@@ -1437,12 +1437,12 @@ export function client(
     if (!where.ingest) throw new AccountError("Remote access is unavailable in staging", "not_available_in_this_mode")
     const device = signer(key)
     const code = await authorization(where.issuer, ROSTER_GRANT_SCOPE, device.jkt, display, open, signal)
-    if (!code) throw new AccountError("Kilo callback listener unavailable")
+    if (!code) throw new AccountError("DevStudio callback listener unavailable")
     const { answer, sub, sid, org } = await redeem(code, device, signal, rosterTarget)
     if (sub !== accountId || org !== undefined || !answer.refresh_token_expires_in)
-      throw new AccountError("Unexpected Kilo roster account")
+      throw new AccountError("Unexpected DevStudio roster account")
     const grant = Grant.safeParse({ sub, sid, refresh: answer.refresh_token, key })
-    if (!grant.success) throw new AccountError("Unexpected Kilo roster grant binding")
+    if (!grant.success) throw new AccountError("Unexpected DevStudio roster grant binding")
     return grant.data
   }
 
@@ -1461,7 +1461,7 @@ export function client(
       return policy
     } catch (error) {
       const code = issuerRefusal(error)
-      if (code === "access_denied") throw new AccountError("Kilo denied access to the selected organization", "denied")
+      if (code === "access_denied") throw new AccountError("DevStudio denied access to the selected organization", "denied")
       if (code !== undefined && consentRequired.includes(code)) return undefined
       throw error
     }
@@ -1554,7 +1554,7 @@ async function loopback(
       Connection: "close",
     })
     if (!valid) {
-      response.end("Invalid Kilo sign-in callback.")
+      response.end("Invalid DevStudio sign-in callback.")
       return
     }
     consumed = true
@@ -1563,14 +1563,14 @@ async function loopback(
       const blocked = org !== undefined && error === "access_denied" && description === "the account cannot authorize"
       response.end(
         blocked
-          ? "This account could not authorize the organization change. Return to Kilo for details."
-          : "Kilo authorization did not complete. Return to Kilo for details.",
+          ? "This account could not authorize the organization change. Return to DevStudio for details."
+          : "DevStudio authorization did not complete. Return to DevStudio for details.",
       )
       callback.resolve({ kind: "error", error, blocked, description: OAuthDescription.safeParse(description).data })
       return
     }
     response.end(
-      org === undefined ? "Return to Kilo to finish signing in." : "Return to Kilo to finish changing organizations.",
+      org === undefined ? "Return to DevStudio to finish signing in." : "Return to DevStudio to finish changing organizations.",
     )
     if (code) callback.resolve({ kind: "code", code, receivedAt: Date.now() })
   })
@@ -1581,7 +1581,7 @@ async function loopback(
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(SIGN_IN_TIMEOUT)])
   try {
     const address = server.address()
-    if (!address || typeof address === "string") throw new AccountError("Kilo callback listener has no port")
+    if (!address || typeof address === "string") throw new AccountError("DevStudio callback listener has no port")
     host = LOOPBACK + ":" + address.port
     const redirect = "http://" + host + CALLBACK
     const params = new URLSearchParams({
@@ -1599,7 +1599,7 @@ async function loopback(
     display({ kind: "browser", url })
     const ready = Promise.withResolvers<Callback>()
     const abort = () =>
-      ready.reject(signal.aborted ? signal.reason : new AccountError("Kilo browser sign-in expired", "expired"))
+      ready.reject(signal.aborted ? signal.reason : new AccountError("DevStudio browser sign-in expired", "expired"))
     if (deadline.aborted) abort()
     else {
       deadline.addEventListener("abort", abort, { once: true })
@@ -1621,13 +1621,13 @@ async function loopback(
         throw new AccountContextError({
           reason: "organization_access_blocked",
           message:
-            "Kilo could not authorize this account for the selected organization. Use the same Kilo account in your browser and complete organization SSO if required. If it still fails, ask an organization admin to verify your access.",
+            "DevStudio could not authorize this account for the selected organization. Use the same DevStudio account in your browser and complete organization SSO if required. If it still fails, ask an organization admin to verify your access.",
         })
       }
       if (result.error === "temporarily_unavailable")
-        throw new AccountError("Kilo browser sign-in is temporarily unavailable; start again later")
+        throw new AccountError("DevStudio browser sign-in is temporarily unavailable; start again later")
       if (result.error === "access_denied") throw signInRefusal("browser", result.description)
-      throw new AccountError("Kilo browser sign-in was refused")
+      throw new AccountError("DevStudio browser sign-in was refused")
     }
     return { code: result.code, receivedAt: result.receivedAt, redirect, verifier }
   } finally {
