@@ -8,12 +8,12 @@ import { UI } from "@/cli/ui"
 
 type Shell = "zsh" | "bash" | "fish" | "powershell"
 
-const MARKER_START = "# >>> kilodev launcher >>>"
-const MARKER_END = "# <<< kilodev launcher <<<"
+const MARKER_START = "# >>> expert-agent-dev launcher >>>"
+const MARKER_END = "# <<< expert-agent-dev launcher <<<"
 
 export const DevSetupCommand = cmd({
   command: "dev-setup",
-  describe: "install a `kilodev` shell alias for this checkout",
+  describe: "install an `expert-agent-dev` shell alias for this checkout",
   builder: (y) =>
     y
       .option("shell", {
@@ -73,7 +73,7 @@ export const DevSetupCommand = cmd({
     }
 
     UI.empty()
-    UI.println(`  ${B}Kilo CLI dev launcher setup${N}`)
+    UI.println(`  ${B}Expert Agent development launcher setup${N}`)
     UI.empty()
     UI.println(`  ${D}Repo:${N}    ${repo}`)
     UI.println(`  ${D}Shell:${N}   ${shell}${args.shell ? "" : `  ${D}(detected from $SHELL)${N}`}`)
@@ -91,7 +91,7 @@ export const DevSetupCommand = cmd({
 
     const action = existing ? "update" : "install"
     UI.println(
-      `  ${action === "install" ? "This will add" : "This will replace"} one line so ${H}kilodev${N} runs this checkout from any directory:`,
+      `  ${action === "install" ? "This will add" : "This will replace"} one line so ${H}expert-agent-dev${N} runs this checkout from any directory:`,
     )
     UI.empty()
     UI.println(`      ${snippet}`)
@@ -195,12 +195,12 @@ function defaultRc(shell: Shell): string {
 }
 
 function aliasLine(shell: Shell, repo: string): string {
-  const sh = path.join(repo, "bin", "kilodev")
-  const bat = path.join(repo, "bin", "kilodev.cmd")
+  const sh = path.join(repo, "bin", "expert-agent-dev")
+  const bat = path.join(repo, "bin", "expert-agent-dev.cmd")
   const q = (s: string) => `'${s.replaceAll("'", `'\\''`)}'`
-  if (shell === "fish") return `alias kilodev ${q(sh)}`
-  if (shell === "powershell") return `function kilodev { & '${bat.replaceAll("'", "''")}' @args }`
-  return `alias kilodev=${q(sh)}`
+  if (shell === "fish") return `alias expert-agent-dev ${q(sh)}`
+  if (shell === "powershell") return `function expert-agent-dev { & '${bat.replaceAll("'", "''")}' @args }`
+  return `alias expert-agent-dev=${q(sh)}`
 }
 
 function reloadHint(shell: Shell, rc: string): string {
@@ -238,7 +238,7 @@ async function applyBlock(rc: string, snippet: string): Promise<{ created: boole
   await Bun.write(rc, replaceOrAppend(prev, block))
   if (!exists) return { created: true }
 
-  const backup = `${rc}.kilodev.bak.${stamp()}`
+  const backup = `${rc} .expert-agent-dev.bak.${stamp()}`
   await Bun.write(backup, prev)
   return { created: false, backup }
 }
@@ -312,6 +312,6 @@ export async function detectRepo(): Promise<string> {
   }
 
   throw new Error(
-    "cannot locate kilocode source checkout; set KILO_DEV_REPO=/path/to/kilocode or run ./bin/kilodev dev-setup from the repo",
+    "cannot locate kilocode source checkout; set KILO_DEV_REPO=/path/to/kilocode or run ./bin/expert-agent-dev dev-setup from the repo",
   )
 }
