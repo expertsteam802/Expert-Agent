@@ -94,7 +94,7 @@ jobs:
         if: matrix.engine == 'kilo'
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: |
-          ./dist/@kilocode/cli-linux-x64/bin/kilo --help > /tmp/expert-agent-kilo-help.txt
+          ./dist/@kilocode/cli-linux-x64/bin/kilo --help > /tmp/expert-agent-kilo-help.txt 2>&1
           grep -Fq "expert-agent [project]" /tmp/expert-agent-kilo-help.txt
           if grep -Eiq "Kilo|kilocode|kilo\\.local|kilodev|opencode" /tmp/expert-agent-kilo-help.txt; then
             grep -Ein "Kilo|kilocode|kilo\\.local|kilodev|opencode" /tmp/expert-agent-kilo-help.txt
