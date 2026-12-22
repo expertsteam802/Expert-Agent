@@ -1,8 +1,8 @@
 type AuthStatus = () => Promise<{ data?: { uts?: { state: string } } } | undefined>
 
-const signedOut = "You are signed out of Kilo Gateway. Run /connect to sign in."
+const signedOut = "You are signed out of DevStudio. Run /connect to sign in."
 const rejected =
-  "Kilo did not accept your login. It may have expired or been revoked. Run /connect or `kilo auth login` to sign in again."
+  "DevStudio did not accept your login. It may have expired or been revoked. Run /connect or `expert-agent account login` to sign in again."
 
 /**
  * The message for a failed `/kilo/profile` read. The route answers 401 both when no account is signed in and when
