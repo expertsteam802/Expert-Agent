@@ -412,12 +412,12 @@ if (process.platform !== "win32") {
 
         for (const scenario of [
           { name: "local", opts: {}, message: "" },
-          { name: "scoped", opts: { KILO_ORG_ID: randomUUID() }, message: "Kilo account metadata is not private" },
+          { name: "scoped", opts: { KILO_ORG_ID: randomUUID() }, message: "DevStudio account metadata is not private" },
           { name: "malformed", opts: { KILO_ORG_ID: "not-an-organization" }, message: "credential_scope_mismatch" },
           {
             name: "window",
             opts: { KILO_ORGANIZATION_SCOPE: "window", KILO_ORGANIZATION_ID: randomUUID() },
-            message: "Kilo account metadata is not private",
+            message: "DevStudio account metadata is not private",
           },
         ]) {
           const server = yield* opencode.serve({ hostname: "127.0.0.1", env: { ...env, ...scenario.opts } })
@@ -565,7 +565,7 @@ if (process.platform !== "win32") {
           })
           const result = yield* shell(id)
           expect(result.status).toBeGreaterThanOrEqual(400)
-          expect(JSON.stringify(result.body)).toContain("Update Kilo")
+          expect(JSON.stringify(result.body)).toContain("Update DevStudio")
           expect(existsSync(join(home, "policy-probe"))).toBe(false)
         }
 
@@ -1361,7 +1361,7 @@ linux("select-organization personal returns to the personal account", async () =
   }, fileCredentials(storeDir))
   const personal = await run(dir, ["account", "select-organization", "personal"])
   expect(personal.exit).toBe(0)
-  expect(personal.stdout).toContain("Selected Kilo personal account")
+  expect(personal.stdout).toContain("Selected DevStudio personal account")
   await withAccountStore(storeDir, "development", async (store) => {
     const record = await store.read()
     if (record?.phase !== "active") throw new Error("Fixture account is not signed in")
@@ -1391,7 +1391,7 @@ linux("account personal switches from an active organization back to Personal", 
   const personal = await run(dir, ["account", "personal"])
   expect(personal.exit).toBe(0)
   expect(personal.stderr).not.toContain("Usage:")
-  expect(personal.stdout).toContain("Selected Kilo personal account")
+  expect(personal.stdout).toContain("Selected DevStudio personal account")
   const cleared = await run(dir, ["profile", "--json"])
   expect(cleared.exit).toBe(0)
   expect(JSON.parse(cleared.stdout)).toMatchObject({ team: "Personal", organizationId: null })
@@ -1409,7 +1409,7 @@ linux("account status reports the selected organization and returns to Personal 
 
   const initial = await run(dir, ["account", "status"])
   expect(initial.exit).toBe(0)
-  expect(initial.stdout.trim()).toBe("Signed in to Kilo\nSelected account: Personal")
+  expect(initial.stdout.trim()).toBe("Signed in to DevStudio\nSelected account: Personal")
 
   const org = randomUUID()
   const storeDir = join(dir, "data", "kilo-uts")
@@ -1430,20 +1430,20 @@ linux("account status reports the selected organization and returns to Personal 
 
   const selected = await run(dir, ["account", "status"])
   expect(selected.exit).toBe(0)
-  expect(selected.stdout.trim()).toBe(`Signed in to Kilo\nSelected organization: Synthetic Org (${org})`)
+  expect(selected.stdout.trim()).toBe(`Signed in to DevStudio\nSelected organization: Synthetic Org (${org})`)
   expect(selected.stdout).not.toContain("personal account")
 
   expect((await run(dir, ["account", "personal"])).exit).toBe(0)
   const restored = await run(dir, ["account", "status"])
   expect(restored.exit).toBe(0)
-  expect(restored.stdout.trim()).toBe("Signed in to Kilo\nSelected account: Personal")
+  expect(restored.stdout.trim()).toBe("Signed in to DevStudio\nSelected account: Personal")
 
   try {
     personalDisabled = true
     const orgOnly = await run(dir, ["account", "status"])
     expect(orgOnly.exit).toBe(0)
     expect(orgOnly.stdout.trim()).toBe(
-      "Signed in to Kilo\nSelected organization: none (personal account disabled; run `kilo account select-organization <id>`)",
+      "Signed in to DevStudio\nSelected organization: none (personal account disabled; run `expert-agent account select-organization <id>`)",
     )
     personalDisabled = false
 
@@ -1451,7 +1451,7 @@ linux("account status reports the selected organization and returns to Personal 
     const mismatched = await run(dir, ["account", "status"])
     expect(mismatched.exit).toBe(1)
     expect(mismatched.stdout.trim()).toBe("")
-    expect(mismatched.stderr).toContain("Unexpected Kilo profile identity")
+    expect(mismatched.stderr).toContain("Unexpected DevStudio profile identity")
     profileSubjectOverride = undefined
 
     const entered = Promise.withResolvers<void>()
@@ -1470,7 +1470,7 @@ linux("account status reports the selected organization and returns to Personal 
     expect(logout.exit).toBe(0)
     expect(staleStatus.exit).toBe(1)
     expect(staleStatus.stdout.trim()).toBe("")
-    expect(staleStatus.stderr).toContain("The Kilo account changed")
+    expect(staleStatus.stderr).toContain("The DevStudio account changed")
   } finally {
     personalDisabled = false
     profileSubjectOverride = undefined
@@ -1525,7 +1525,7 @@ linux("select-organization chooses the device flow when no terminal is attached"
     const selected = await run(dir, ["account", "select-organization", org])
     expect(selected.exit).toBe(0)
     expect(selected.stdout).toContain("Open " + issuer + "/device\nEnter code: BCDF-GHJK")
-    expect(selected.stdout).toContain("Selected Kilo organization " + org)
+    expect(selected.stdout).toContain("Selected DevStudio organization " + org)
     expect(authorizeRequests).toBe(0)
     await assertOrganizationSelected(storeDir, org)
   } finally {
@@ -1543,7 +1543,7 @@ linux("select-organization accepts --device in a browser-capable terminal", asyn
     expect(selected.exit).toBe(0)
     expect(selected.output).toContain("Open " + issuer + "/device")
     expect(selected.output).toContain("Enter code: BCDF-GHJK")
-    expect(selected.output).toContain("Selected Kilo organization " + org)
+    expect(selected.output).toContain("Selected DevStudio organization " + org)
     expect(authorizeRequests).toBe(0)
     await assertOrganizationSelected(storeDir, org)
   } finally {
@@ -1657,10 +1657,10 @@ linux(
     const dir = home("kilo-cli-fresh-")
     const login = await run(dir, ["account", "login", "--device"])
     expect(login).toMatchObject({ exit: 0 })
-    expect(login.stderr).not.toContain("Approve the Kilo account")
+    expect(login.stderr).not.toContain("Approve the DevStudio account")
     const status = await run(dir, ["account", "status"])
     expect(status.exit).toBe(0)
-    expect(status.stdout.trim()).toBe("Signed in to Kilo\nSelected account: Personal")
+    expect(status.stdout.trim()).toBe("Signed in to DevStudio\nSelected account: Personal")
     const profile = await run(dir, ["account", "profile"])
     expect(profile.exit).toBe(0)
     expect(JSON.parse(profile.stdout).email).toContain("@example.invalid")
@@ -1720,10 +1720,10 @@ linux(
     try {
       const login = await run(dir, ["account", "login", "--device"])
       expect(login.exit).toBe(0)
-      expect(login.stdout).toContain(`Authorizing Kilo organization Synthetic Org (${org})...`)
+      expect(login.stdout).toContain(`Authorizing DevStudio organization Synthetic Org (${org})...`)
       expect(login.stdout.match(/Enter code: BCDF-GHJK/g)).toHaveLength(2)
-      expect(login.stdout).toContain(`Signed in to Kilo organization ${org}`)
-      expect(login.stdout).not.toContain("Signed in to the Kilo personal account")
+      expect(login.stdout).toContain(`Signed in to DevStudio organization ${org}`)
+      expect(login.stdout).not.toContain("Signed in to the DevStudio personal account")
       expect(await selectedPolicy(dir)).toBe(org)
     } finally {
       defaultOrg = undefined
@@ -1742,11 +1742,11 @@ linux(
     try {
       const login = await run(dir, ["account", "login", "--device"])
       expect(login.exit).toBe(0)
-      expect(login.stdout).toContain("Signed in to the Kilo personal account")
-      expect(login.stderr).toContain(`run \`kilo account select-organization ${org} --device\` to use it`)
+      expect(login.stdout).toContain("Signed in to the DevStudio personal account")
+      expect(login.stderr).toContain(`run \`expert-agent account select-organization ${org} --device\` to use it`)
       expect(await selectedPolicy(dir)).toBeUndefined()
       const status = await run(dir, ["account", "status"])
-      expect(status.stdout.trim()).toBe("Signed in to Kilo\nSelected account: Personal")
+      expect(status.stdout.trim()).toBe("Signed in to DevStudio\nSelected account: Personal")
     } finally {
       defaultOrg = undefined
       organizationDenied = false
@@ -1762,9 +1762,9 @@ linux(
     const org = ssoOrganization()
     const login = await run(dir, ["account", "login", "--device"])
     expect(login.exit).toBe(0)
-    expect(login.stdout).toContain("Signed in to the Kilo personal account")
+    expect(login.stdout).toContain("Signed in to the DevStudio personal account")
     expect(login.stdout).toContain(`Synthetic Org (${org})`)
-    expect(login.stdout).toContain("Run `kilo account select-organization <id> --device` to use one.")
+    expect(login.stdout).toContain("Run `expert-agent account select-organization <id> --device` to use one.")
     expect(await selectedPolicy(dir)).toBeUndefined()
   },
   60_000,
@@ -1780,7 +1780,7 @@ linux(
       const login = await run(dir, ["account", "login", "--device"])
       expect(login.exit).toBe(0)
       expect(login.stdout.match(/Enter code: BCDF-GHJK/g)).toHaveLength(2)
-      expect(login.stdout).toContain(`Signed in to Kilo organization ${org}`)
+      expect(login.stdout).toContain(`Signed in to DevStudio organization ${org}`)
       expect(await selectedPolicy(dir)).toBe(org)
     } finally {
       lockedOrg = undefined
@@ -1838,7 +1838,7 @@ linux(
       await store.write({ phase: "revoking", refresh: record.grant.refresh })
     }, fileCredentials(storeDir))
     const revoking = await list()
-    expect(revoking).toContain("managed account (sign-out pending; run kilo account logout)")
+    expect(revoking).toContain("managed account (sign-out pending; run expert-agent account logout)")
     expect(revoking).toContain("0 credentials")
 
     await withAccountStore(storeDir, "development", async (store) => {
