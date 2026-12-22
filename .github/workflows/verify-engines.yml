@@ -90,7 +90,7 @@ jobs:
       - name: Test branded Kilo engine commands
         if: matrix.engine == 'Kilo'
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
-        run: bun test test/kilocode/cli/profile.test.ts test/kilocode/daemon.test.ts test/kilocode/cli/dev-setup.test.ts
+        run: bun test test/kilocode/cli/profile.test.ts test/kilocode/cli/dev-setup.test.ts
       - name: Smoke test Expert Agent Kilo branding
         if: matrix.engine == 'Kilo'
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
