@@ -474,7 +474,7 @@ export const TuiThreadCommand = cmd({
         }
         const transport = {
           // A wildcard bind's authority fails the account peer check; the local SDK talks to loopback.
-          url: listener ? loopbackUrl(listener.url) : "http://expert-agent.internal",
+          url: listener ? loopbackUrl(listener.url) : "http://kilo.internal",
           // The private listener carries the worker's Basic credentials, so it never uses a proxy.
           fetch: listener ? directFetch : createWorkerFetch(client),
           headers: auth.headers,
