@@ -103,7 +103,7 @@ export function DialogKiloProfile(props: DialogKiloProfileProps) {
         <box marginTop={1}>
           <box flexDirection="row">
             <text fg={theme.text}>Usage Details: </text>
-            <Link href=Open usage details fg={theme.primary}>
+            <Link href={usageUrl} fg={theme.primary}>
               Open usage details
             </Link>
           </box>
