@@ -287,7 +287,7 @@ export function entrySplashLayout(input: { width: number; version: string; detai
     .filter((path) => stringWidth(path) < stringWidth(detail))
   let layout = { label: Locale.takeWidth("ea mini", input.width), version: "", path: "", metadata: "" }
   const stages = [
-    { label: `${input.mono ? "[E]" : "▪"} oc mini` },
+    { label: `${input.mono ? "[E]" : "▪"} ea mini` },
     ...(leaf ? [{ path: leaf }] : []),
     ...(input.version ? [{ version: input.version }] : []),
     ...paths.concat(detail ? [detail] : []).map((path) => ({ path })),
