@@ -3,7 +3,7 @@ import { For, type JSX } from "solid-js"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { useTheme } from "../context/theme"
 import { tint } from "../theme/color"
-import { go, logo } from "../logo"
+import { brandMark, logo } from "../logo"
 
 export function Logo() {
   const theme = useTheme()
@@ -53,7 +53,7 @@ export function Logo() {
     <box>
       <text fg={theme.text.base} attributes={TextAttributes.BOLD} selectable={false}>EXPERT AGENT</text>
       {dimensions().height < 12 ? null : dimensions().width < 22 ? (
-        <For each={go.right.slice(1)}>
+        <For each={brandMark.slice(1)}>
           {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
         </For>
       ) : dimensions().width < 44 ? (
