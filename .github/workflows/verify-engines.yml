@@ -66,3 +66,13 @@ jobs:
       - name: Typecheck ${{ matrix.engine }} CLI
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: bun run typecheck
+      - name: Build ${{ matrix.engine }} for the CI Linux host
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: bun run build --single
+      - name: Upload ${{ matrix.engine }} build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: expert-agent-${{ matrix.engine }}-linux
+          path: ${{ matrix.root }}/${{ matrix.package }}/dist/**
+          if-no-files-found: error
+          retention-days: 14
