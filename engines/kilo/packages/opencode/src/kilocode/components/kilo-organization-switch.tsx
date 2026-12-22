@@ -25,18 +25,18 @@ type PendingChallenge =
 const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   denied: orgSwitchDenied,
   expired: "Organization authorization expired. Try again.",
-  account_mismatch: "Approve the organization change using the same Kilo account.",
+  account_mismatch: "Approve the organization change using the same Expert Agent account.",
   browser_unavailable: "Could not open a browser to approve the organization change. Try again.",
-  account_busy: "Another Kilo account operation is in progress. Try again in a moment.",
+  account_busy: "Another account operation is in progress. Try again in a moment.",
   rate_limited: "Too many organization changes. Try again shortly.",
-  organization_access_blocked: "Access to the selected Kilo organization is blocked.",
+  organization_access_blocked: "Access to the selected organization is blocked.",
   invalid_request: "The organization switch request is no longer valid. Try again.",
   not_available_in_this_mode: "Organization switching is not available in this session mode.",
-  store_unavailable: "Could not update the local Kilo account store. Try again.",
-  unavailable: "Kilo account service is temporarily unavailable. Try again shortly.",
+  store_unavailable: "Could not update the local account store. Try again.",
+  unavailable: "Account service is temporarily unavailable. Try again shortly.",
 }
 
-const INACTIVE_MESSAGE = "Your Kilo sign-in is inactive. Sign in again to switch organizations."
+const INACTIVE_MESSAGE = "Your Expert Agent sign-in is inactive. Sign in again to switch organizations."
 
 function record(value: unknown): value is { [key: string]: unknown } {
   return typeof value === "object" && value !== null
