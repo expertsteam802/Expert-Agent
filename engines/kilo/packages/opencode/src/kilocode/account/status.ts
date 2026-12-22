@@ -46,21 +46,21 @@ function formatSelectedStatus(
   const label = formatOrgLabel(selectedOrg, organizationName(selectedOrg, context))
   const state = context?.state
   if (state?.status === "conflict") {
-    return `Signed in to Kilo\nSelected organization: ${label} (multiple organizations restrict this account; contact an organization administrator)`
+    return `Signed in to DevStudio\nSelected organization: ${label} (multiple organizations restrict this account; contact an organization administrator)`
   }
   if (state?.status === "locked_elsewhere") {
-    return `Signed in to Kilo\nSelected organization: ${label} (this account is restricted to an organization not available here)`
+    return `Signed in to DevStudio\nSelected organization: ${label} (this account is restricted to an organization not available here)`
   }
   if (state?.status === "available" && state.lockedOrganizationId) {
     if (state.lockedOrganization.status === "access_blocked") {
-      return `Signed in to Kilo\nSelected organization: ${label} (access to the required Kilo organization is blocked)`
+      return `Signed in to DevStudio\nSelected organization: ${label} (access to the required DevStudio organization is blocked)`
     }
     if (state.lockedOrganizationId !== selectedOrg) {
       const required = formatOrgLabel(state.lockedOrganizationId, state.lockedOrganization.name)
-      return `Signed in to Kilo\nSelected organization: ${label} (required organization: ${required}; run \`${binary} account select-organization ${state.lockedOrganizationId}\`)`
+      return `Signed in to DevStudio\nSelected organization: ${label} (required organization: ${required}; run \`${binary} account select-organization ${state.lockedOrganizationId}\`)`
     }
   }
-  return `Signed in to Kilo\nSelected organization: ${label}`
+  return `Signed in to DevStudio\nSelected organization: ${label}`
 }
 
 function formatUnselectedStatus(
@@ -70,28 +70,28 @@ function formatUnselectedStatus(
 ): string {
   const state = context?.state
   if (state?.status === "conflict") {
-    return "Signed in to Kilo\nSelected organization: none (multiple organizations restrict this account; contact an organization administrator)"
+    return "Signed in to DevStudio\nSelected organization: none (multiple organizations restrict this account; contact an organization administrator)"
   }
   if (state?.status === "locked_elsewhere") {
-    return "Signed in to Kilo\nSelected organization: none (this account is restricted to an organization not available here)"
+    return "Signed in to DevStudio\nSelected organization: none (this account is restricted to an organization not available here)"
   }
   if (state?.status === "available") {
     if (state.lockedOrganizationId) {
       if (state.lockedOrganization.status === "access_blocked") {
-        return "Signed in to Kilo\nSelected organization: none (access to the required Kilo organization is blocked)"
+        return "Signed in to DevStudio\nSelected organization: none (access to the required DevStudio organization is blocked)"
       }
       const required = formatOrgLabel(state.lockedOrganizationId, state.lockedOrganization.name)
-      return `Signed in to Kilo\nSelected organization: none (required organization: ${required}; run \`${binary} account select-organization ${state.lockedOrganizationId}\`)`
+      return `Signed in to DevStudio\nSelected organization: none (required organization: ${required}; run \`${binary} account select-organization ${state.lockedOrganizationId}\`)`
     }
     if (!state.hasPersonalAccount) {
-      return `Signed in to Kilo\nSelected organization: none (personal account disabled; run \`${binary} account select-organization <id>\`)`
+      return `Signed in to DevStudio\nSelected organization: none (personal account disabled; run \`${binary} account select-organization <id>\`)`
     }
     if (organizationRequired) {
-      return `Signed in to Kilo\nSelected organization: none (organization authorization required; run \`${binary} account personal\` or \`${binary} account select-organization <id>\`)`
+      return `Signed in to DevStudio\nSelected organization: none (organization authorization required; run \`${binary} account personal\` or \`${binary} account select-organization <id>\`)`
     }
-    return "Signed in to Kilo\nSelected account: Personal"
+    return "Signed in to DevStudio\nSelected account: Personal"
   }
-  return "Signed in to Kilo\nSelected organization: none (account context unavailable)"
+  return "Signed in to DevStudio\nSelected organization: none (account context unavailable)"
 }
 
 export function formatAccountStatus(input: {
@@ -108,7 +108,7 @@ export function formatAccountStatus(input: {
 function isDefinitiveAccountFailure(error: unknown): boolean {
   if (!(error instanceof AccountError)) return false
   if (error.reason === "inactive" || error.reason === "account_mismatch") return true
-  return error.message.startsWith("Kilo sign-in is inactive") || error.message.startsWith("Unexpected Kilo ")
+  return error.message.startsWith("DevStudio sign-in is inactive") || error.message.startsWith("Unexpected DevStudio ")
 }
 
 export async function readAccountStatus<TGrant extends Grant>(input: {
@@ -122,7 +122,7 @@ export async function readAccountStatus<TGrant extends Grant>(input: {
 }): Promise<string> {
   const { grant, selectedOrg, organizationRequired, binary, checkActive, readContext, signal } = input
   const inactiveError = () =>
-    new AccountError("Kilo sign-in is inactive; run " + binary + " account logout before signing in again", "inactive")
+    new AccountError("DevStudio sign-in is inactive; run " + binary + " account logout before signing in again", "inactive")
   if (!(await checkActive(grant, signal))) throw inactiveError()
   let context: ClientContextResult | undefined
   try {
@@ -182,10 +182,10 @@ export async function runAccountStatus(input: {
     const record = await store.read(signal)
     if (record?.phase === "revoking" || record?.phase === "verifying")
       throw new AccountError(
-        "Kilo sign-out is pending; run " + binary + " account logout again",
+        "DevStudio sign-out is pending; run " + binary + " account logout again",
         "revocation_pending",
       )
-    if (record?.phase !== "active") throw new AccountError("Not signed in to the Kilo personal account")
+    if (record?.phase !== "active") throw new AccountError("Not signed in to the DevStudio personal account")
     return {
       grant: record.grant,
       selectedOrg: record.policy?.org,
@@ -205,7 +205,7 @@ export async function runAccountStatus(input: {
   })
   signal.throwIfAborted()
   if (readVersion() !== snapshot.version) {
-    throw new AccountError("The Kilo account changed; run " + binary + " account status again", "account_busy")
+    throw new AccountError("The DevStudio account changed; run " + binary + " account status again", "account_busy")
   }
   signal.throwIfAborted()
   console.log(output)
