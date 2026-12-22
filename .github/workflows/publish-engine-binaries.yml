@@ -64,6 +64,23 @@ jobs:
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: ${{ matrix.build_command }}
 
+      - name: Smoke test OpenCode branding
+        if: matrix.engine == 'opencode'
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: |
+          ./dist/cli-linux-x64/bin/opencode --version | grep -q "expert-agent"
+          ./dist/cli-linux-x64/bin/opencode --help > /tmp/expert-agent-opencode-help.txt
+          grep -q "expert-agent <subcommand>" /tmp/expert-agent-opencode-help.txt
+          ! grep -qi "opencode" /tmp/expert-agent-opencode-help.txt
+
+      - name: Smoke test Kilo branding
+        if: matrix.engine == 'kilo'
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: |
+          ./dist/@kilocode/cli-linux-x64/bin/kilo --help > /tmp/expert-agent-kilo-help.txt
+          grep -q "expert-agent [project]" /tmp/expert-agent-kilo-help.txt
+          ! grep -Eiq "Kilo account profile|kilo daemon|kilo\.local|kilodev|opencode" /tmp/expert-agent-kilo-help.txt
+
       - name: Package binary and runtime assets
         shell: bash
         env:
