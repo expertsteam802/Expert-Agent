@@ -2,7 +2,7 @@ import { lazy } from "@/kilocode/cli/lazy-commands"
 
 export const KiloConsoleCommand = lazy({
   command: "console",
-  describe: "open or stop the local Kilo Console (deprecated)",
+  describe: "open or stop the local Expert Agent Console (deprecated)",
   load: async () => (await import("@/kilocode/cli/cmd/console")).KiloConsoleCommand,
 })
 
@@ -20,7 +20,7 @@ export const RollCallCommand = lazy({
 
 export const KiloAccountCommand = lazy({
   command: "account [action]",
-  describe: "manage Kilo account sign-in and organizations",
+  describe: "manage Expert Agent account sign-in and organizations",
   load: async () => (await import("@/kilocode/cli/cmd/account")).KiloAccountCommand,
 })
 
