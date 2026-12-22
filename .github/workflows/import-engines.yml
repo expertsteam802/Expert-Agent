@@ -1,0 +1,49 @@
+name: Import upstream CLI engines
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-engines.yml"
+      - "README.md"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-expert-agent-engines
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out Expert Agent
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Import upstream OpenCode source
+        run: |
+          git remote add upstream-opencode https://github.com/anomalyco/opencode.git
+          git fetch --depth=1 upstream-opencode dev
+          git read-tree --prefix=engines/opencode/ -u FETCH_HEAD
+          git add -A engines/opencode
+          git commit -m "Import upstream OpenCode source"
+          git push origin HEAD:main
+
+      - name: Import upstream Kilo source
+        run: |
+          git remote add upstream-kilo https://github.com/Kilo-Org/kilocode.git
+          git fetch --depth=1 upstream-kilo main
+          git read-tree --prefix=engines/kilo/ -u FETCH_HEAD
+          git add -A engines/kilo
+          git commit -m "Import upstream Kilo source"
+          git push origin HEAD:main
