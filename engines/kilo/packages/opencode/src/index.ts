@@ -64,7 +64,7 @@ if (await KiloCli.runner()) process.exit() // kilocode_change - run persistent p
 
 function show(out: string) {
   const text = out.trimStart()
-  if (!text.startsWith("opencode ")) {
+  if (!text.startsWith("expert-agent ")) {
     process.stderr.write(UI.logo() + EOL + EOL)
     process.stderr.write(text + EOL)
     return
@@ -74,7 +74,7 @@ function show(out: string) {
 
 let cli = yargs(args) // kilocode_change
   .parserConfiguration({ "populate--": true })
-  .scriptName("kilo") // kilocode_change
+  .scriptName("expert-agent") // kilocode_change
   .wrap(100)
   .help("help", "show help")
   .alias("help", "h")
