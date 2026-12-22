@@ -31,6 +31,7 @@ describe("Expert Agent OAuth branding", () => {
       expect(page).toContain('aria-label="Expert Agent"')
       expect(page).toContain('viewBox="0 0 100 100"')
       expect(page).not.toContain("OpenCode")
+      expect(page).not.toContain("Kilo")
       expect(page).not.toContain('viewBox="0 0 234 42"')
     }
   })
