@@ -1,11 +1,11 @@
 name: Import upstream CLI engines
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
       - ".github/workflows/import-engines.yml"
-      - "README.md"
 
 permissions:
   contents: write
@@ -30,20 +30,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Import upstream OpenCode source
+      - name: Import both complete source trees
+        shell: bash
         run: |
+          set -euo pipefail
+
           git remote add upstream-opencode https://github.com/anomalyco/opencode.git
           git fetch --depth=1 upstream-opencode dev
           git read-tree --prefix=engines/opencode/ -u FETCH_HEAD
           git add -A engines/opencode
-          git commit -m "Import upstream OpenCode source"
-          git push origin HEAD:main
 
-      - name: Import upstream Kilo source
-        run: |
           git remote add upstream-kilo https://github.com/Kilo-Org/kilocode.git
           git fetch --depth=1 upstream-kilo main
           git read-tree --prefix=engines/kilo/ -u FETCH_HEAD
           git add -A engines/kilo
-          git commit -m "Import upstream Kilo source"
+
+          git commit -m "Import complete OpenCode and Kilo engine sources"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
