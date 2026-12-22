@@ -1,0 +1,113 @@
+name: Publish Expert Agent engine binaries
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: expert-agent-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.engine }} for Linux x64
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: opencode
+            root: engines/opencode
+            package: packages/cli
+            build_command: bun run build --single --skip-web-ui
+          - engine: kilo
+            root: engines/kilo
+            package: packages/opencode
+            build_command: bun run build --single
+    steps:
+      - name: Check out Expert Agent
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install engine dependencies
+        working-directory: ${{ matrix.root }}
+        run: bun install --frozen-lockfile
+
+      - name: Set up Zig for Kilo's bundled sandbox helper
+        if: matrix.engine == 'kilo'
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+
+      - name: Typecheck selected engine
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: bun run typecheck
+
+      - name: Build selected engine
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: ${{ matrix.build_command }}
+
+      - name: Package binary and runtime assets
+        shell: bash
+        env:
+          ENGINE: ${{ matrix.engine }}
+          DIST_DIR: ${{ matrix.root }}/${{ matrix.package }}/dist
+        run: |
+          set -euo pipefail
+          test -d "$DIST_DIR"
+          test -n "$(find "$DIST_DIR" -type f -print -quit)"
+          mkdir -p release
+          tar -C "$DIST_DIR" -czf "release/expert-agent-${ENGINE}-linux-x64.tar.gz" .
+          test -s "release/expert-agent-${ENGINE}-linux-x64.tar.gz"
+
+      - name: Upload packaged engine
+        uses: actions/upload-artifact@v4
+        with:
+          name: expert-agent-${{ matrix.engine }}-linux-x64
+          path: release/expert-agent-${{ matrix.engine }}-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish private versioned release
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Download both engine packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: expert-agent-*-linux-x64
+          path: release
+          merge-multiple: true
+
+      - name: Create SHA-256 manifest
+        working-directory: release
+        run: |
+          set -euo pipefail
+          test -s expert-agent-opencode-linux-x64.tar.gz
+          test -s expert-agent-kilo-linux-x64.tar.gz
+          sha256sum expert-agent-*-linux-x64.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Expert Agent ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release/expert-agent-opencode-linux-x64.tar.gz
+            release/expert-agent-kilo-linux-x64.tar.gz
+            release/SHA256SUMS.txt
