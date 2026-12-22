@@ -50,12 +50,21 @@ jobs:
           git archive --format=tar FETCH_HEAD | tar -xf - -C engines/kilo
           git add -A engines/kilo
 
-          # Upstream LFS media may be unavailable at its origin. Preserve the source
-          # pointers and allow the code import to proceed without fabricating binaries.
+          # GitHub rejects LFS pointer blobs when their upstream binary objects
+          # are unavailable. Keep all source code, omit only unresolved LFS media,
+          # and record each omitted path rather than committing broken pointers.
+          manifest="UPSTREAM-LFS-ASSETS-OMITTED.md"
+          printf "# Upstream LFS assets omitted from this source mirror\n\nThe upstream repositories contain Git LFS media objects that are unavailable from their origin (including objects returning 404). Their pointer placeholders are omitted; source code and normal repository files are retained.\n\n## Omitted paths\n" > "$manifest"
+          while IFS= read -r -d '' file; do
+            if head -n 1 "$file" | grep -Fqx 'version https://git-lfs.github.com/spec/v1'; then
+              printf -- '- `%s`\n' "$file" >> "$manifest"
+              rm -f "$file"
+            fi
+          done < <(find engines -type f -print0)
+
           find engines -name .gitattributes -type f -exec sed -i '/filter=lfs/d' {} +
-          git add -A engines
-          git commit -m "Import complete OpenCode and Kilo engine sources"
+          git add -A engines "$manifest"
+          git commit -m "Import OpenCode and Kilo source trees"
           git fetch origin main
           git rebase origin/main
-          git config lfs.allowincompletepush true
           git push origin HEAD:main
