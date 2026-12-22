@@ -50,13 +50,12 @@ jobs:
           git archive --format=tar FETCH_HEAD | tar -xf - -C engines/kilo
           git add -A engines/kilo
 
-          # Upstream repositories contain Git LFS pointers for some binary media.
-          # Keep source trees reproducible even when upstream has missing LFS objects:
-          # store those pointer files as ordinary text instead of requiring unavailable LFS blobs.
+          # Upstream LFS media may be unavailable at its origin. Preserve the source
+          # pointers and allow the code import to proceed without fabricating binaries.
           find engines -name .gitattributes -type f -exec sed -i '/filter=lfs/d' {} +
-
           git add -A engines
           git commit -m "Import complete OpenCode and Kilo engine sources"
           git fetch origin main
           git rebase origin/main
+          git config lfs.allowincompletepush true
           git push origin HEAD:main
