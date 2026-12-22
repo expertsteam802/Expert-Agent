@@ -148,7 +148,7 @@ const Environment = z.enum(["production", "staging", "development"])
 export type Environment = z.infer<typeof Environment>
 export function environment(input: string | undefined): Environment {
   const parsed = Environment.safeParse(input ?? "production")
-  if (!parsed.success) throw new AccountError("Invalid KILO_CLI_UTS_ENVIRONMENT")
+  if (!parsed.success) throw new AccountError("Invalid DevStudio account environment")
   return parsed.data
 }
 
