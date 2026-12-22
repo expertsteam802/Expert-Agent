@@ -238,7 +238,7 @@ async function applyBlock(rc: string, snippet: string): Promise<{ created: boole
   await Bun.write(rc, replaceOrAppend(prev, block))
   if (!exists) return { created: true }
 
-  const backup = `${rc} .expert-agent-dev.bak.${stamp()}`
+  const backup = `${rc}.expert-agent-dev.bak.${stamp()}`
   await Bun.write(backup, prev)
   return { created: false, backup }
 }
@@ -312,6 +312,6 @@ export async function detectRepo(): Promise<string> {
   }
 
   throw new Error(
-    "cannot locate kilocode source checkout; set KILO_DEV_REPO=/path/to/kilocode or run ./bin/expert-agent-dev dev-setup from the repo",
+    "cannot locate Expert Agent source checkout; set KILO_DEV_REPO=/path/to/kilocode or run ./bin/expert-agent-dev dev-setup from the repo",
   )
 }
