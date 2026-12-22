@@ -3,7 +3,7 @@ import { For, type JSX } from "solid-js"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { useTheme } from "../context/theme"
 import { tint } from "../theme/color"
-import { brandMark, logo } from "../logo"
+import { brandMark } from "../logo"
 
 export function Logo() {
   const theme = useTheme()
@@ -52,27 +52,9 @@ export function Logo() {
   return (
     <box>
       <text fg={theme.text.base} attributes={TextAttributes.BOLD} selectable={false}>EXPERT AGENT</text>
-      {dimensions().height < 12 ? null : dimensions().width < 22 ? (
-        <For each={brandMark.slice(1)}>
+      {dimensions().height < 12 ? null : (
+        <For each={brandMark}>
           {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
-        </For>
-      ) : dimensions().width < 44 ? (
-        <>
-          <For each={logo.left.slice(1)}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>}
-          </For>
-          <For each={logo.right}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
-          </For>
-        </>
-      ) : (
-        <For each={logo.left}>
-          {(line, index) => (
-            <box flexDirection="row" gap={1}>
-              <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>
-              <box flexDirection="row">{renderLine(logo.right[index()], theme.text.base, true)}</box>
-            </box>
-          )}
         </For>
       )}
     </box>
