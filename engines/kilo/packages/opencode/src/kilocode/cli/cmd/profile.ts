@@ -74,12 +74,12 @@ function failureMessage(reason: string | undefined, retryAfterSeconds?: number):
       ? "Kilo is rate-limiting profile reads. Retry shortly."
       : `Kilo is rate-limiting profile reads. Retry in ${retryAfterSeconds} seconds.`
   if (reason === "unavailable" || reason === "store_unavailable")
-    return "Kilo profile is temporarily unavailable. Check your connection and try again."
-  if (reason === "account_busy") return "Another Kilo account operation is running. Try again shortly."
+    return "DevStudio account profile is temporarily unavailable. Check your connection and try again."
+  if (reason === "account_busy") return "Another account operation is running. Try again shortly."
   if (reason === "inactive")
-    return "Your Kilo sign-in is inactive. Run `kilo account logout`, then `kilo account login`."
+    return "Your DevStudio sign-in is inactive. Run `expert-agent account logout`, then `expert-agent account login`."
   if (reason === "account_mismatch")
-    return "Kilo could not confirm the signed-in account. Run `kilo account logout`, then `kilo account login`."
+    return "DevStudio could not confirm the signed-in account. Run `expert-agent account logout`, then `expert-agent account login`."
   return undefined
 }
 
@@ -92,7 +92,7 @@ interface Args {
 
 export const ProfileCommand = cmd({
   command: "profile",
-  describe: "show Kilo account profile",
+  describe: "show DevStudio account profile",
   builder: (yargs: Argv) =>
     yargs.option("json", {
       describe: "output profile as JSON",
@@ -123,8 +123,8 @@ export async function handle(args: Args) {
     error(
       known ??
         (err instanceof Error && err.message
-          ? `Could not load your Kilo profile, try again later (${err.message})`
-          : "Could not load your Kilo profile, try again later"),
+          ? `Could not load your DevStudio account profile, try again later (${err.message})`
+          : "Could not load your DevStudio account profile, try again later"),
     )
     exit(1)
     return undefined
@@ -133,14 +133,14 @@ export async function handle(args: Args) {
 
   if (result.state.state !== "signed_in" || !("profile" in result) || !result.profile) {
     if (result.state.state === "signed_out") {
-      error("Not signed in to Kilo. Run `kilo account login` to sign in.")
+      error("Not signed in to DevStudio. Run `expert-agent account login` to sign in.")
     } else if (result.state.state === "pending") {
-      error("Kilo sign-in is still pending. Finish signing in and try again.")
+      error("DevStudio sign-in is still pending. Finish signing in and try again.")
     } else {
       const state = result.state
       error(
         ("reason" in state ? failureMessage(state.reason, state.retryAfterSeconds) : undefined) ??
-          "Your Kilo session is not active. Run `kilo account status` for details.",
+          "Your DevStudio session is not active. Run `expert-agent account status` for details.",
       )
     }
     exit(1)
