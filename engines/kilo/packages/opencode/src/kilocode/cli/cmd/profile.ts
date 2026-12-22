@@ -71,8 +71,8 @@ export type AccountRead =
 function failureMessage(reason: string | undefined, retryAfterSeconds?: number): string | undefined {
   if (reason === "rate_limited")
     return retryAfterSeconds === undefined
-      ? "Kilo is rate-limiting profile reads. Retry shortly."
-      : `Kilo is rate-limiting profile reads. Retry in ${retryAfterSeconds} seconds.`
+      ? "DevStudio account service is rate-limiting profile reads. Retry shortly."
+      : `DevStudio account service is rate-limiting profile reads. Retry in ${retryAfterSeconds} seconds.`
   if (reason === "unavailable" || reason === "store_unavailable")
     return "DevStudio account profile is temporarily unavailable. Check your connection and try again."
   if (reason === "account_busy") return "Another account operation is running. Try again shortly."
