@@ -51,6 +51,7 @@ export function Logo() {
 
   return (
     <box>
+      <text fg={theme.text.base} attributes={TextAttributes.BOLD} selectable={false}>EXPERT AGENT</text>
       {dimensions().height < 12 ? null : dimensions().width < 22 ? (
         <For each={go.right.slice(1)}>
           {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
