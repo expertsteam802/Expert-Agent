@@ -1,5 +1,5 @@
 /**
- * Kilo Gateway Profile Dialog
+ * DevStudio Account Dialog
  *
  * Displays user profile information with a clickable usage details link.
  */
@@ -75,7 +75,7 @@ export function DialogKiloProfile(props: DialogKiloProfileProps) {
     <box paddingLeft={2} paddingRight={2} gap={1}>
       <box flexDirection="row" justifyContent="space-between">
         <text attributes={TextAttributes.BOLD} fg={theme.text}>
-          Kilo Gateway Profile
+          DevStudio Account
         </text>
         <text fg={theme.textMuted}>esc</text>
       </box>
@@ -87,7 +87,7 @@ export function DialogKiloProfile(props: DialogKiloProfileProps) {
           <box marginTop={1}>
             <text fg={theme.text}>{profileOrganization}</text>
             <text fg={theme.textMuted}>
-              The selected organization determines local policy and which Kilo Gateway models are available.
+              The selected organization determines local policy and which models are available in DevStudio.
             </text>
             {!allowsPersonal() && <text fg={theme.textMuted}>{profilePersonalDisabled}</text>}
           </box>
@@ -104,7 +104,7 @@ export function DialogKiloProfile(props: DialogKiloProfileProps) {
           <box flexDirection="row">
             <text fg={theme.text}>Usage Details: </text>
             <Link href={usageUrl} fg={theme.primary}>
-              {usageUrl}
+              Open usage details
             </Link>
           </box>
         </box>

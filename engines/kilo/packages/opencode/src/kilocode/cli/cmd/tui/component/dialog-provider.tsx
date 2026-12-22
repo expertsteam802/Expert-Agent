@@ -92,6 +92,7 @@ export const PROVIDER_DESCRIPTIONS: Record<string, string> = {
 }
 
 export const PROVIDER_TITLES: Record<string, string> = {
+  kilo: "DevStudio",
   openai: "OpenAI / Codex",
 }
 
@@ -161,10 +162,10 @@ export function renderApiDescription(
   return () => (
     <box gap={1}>
       <text fg={theme.textMuted}>
-        Kilo Gateway gives you access to all the best coding models at the cheapest prices with a single API key.
+        DevStudio provides access to supported coding models through your account.
       </text>
       <text fg={theme.text}>
-        Go to <span style={{ fg: theme.primary }}>https://kilo.ai/gateway</span> to get a key
+        Sign in with your DevStudio account to continue.
       </text>
     </box>
   )

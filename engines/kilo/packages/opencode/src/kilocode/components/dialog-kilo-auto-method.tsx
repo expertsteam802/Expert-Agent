@@ -90,17 +90,17 @@ export function KiloAutoMethod(props: KiloAutoMethodProps) {
         // confirm the account it names before anything is published. The confirm dialog replaces
         // this one, so mark the handoff to keep cleanup from cancelling the held attempt.
         held = true
-        const choice = await DialogConfirm.show(dialog, "Confirm Kilo account", `Sign in as ${pending.account.email}?`)
+        const choice = await DialogConfirm.show(dialog, "Confirm Expert Agent account", `Sign in as ${pending.account.email}?`)
         if (choice !== true) {
           cancelKiloDeviceAuthorization(sdk.client, attemptID)
-          toast.show({ variant: "info", message: "Kilo sign-in cancelled" })
+          toast.show({ variant: "info", message: "Sign-in cancelled" })
           return
         }
         // The confirm dialog cleared itself on confirm. Hold a dedicated owned entry while the
         // CLI publishes, so closing or replacing it revokes dialog ownership for what follows.
         dialog.replace(() => (
           <box paddingLeft={2} paddingRight={2} gap={1} paddingBottom={1}>
-            <text fg={theme.textMuted}>Confirming Kilo sign-in…</text>
+            <text fg={theme.textMuted}>Confirming sign-in…</text>
           </box>
         ))
         mine = dialog.stack.at(-1)
@@ -118,7 +118,7 @@ export function KiloAutoMethod(props: KiloAutoMethodProps) {
             settled === true || (typeof settled === "object" && settled != null && !settled.confirmationRequired)
           if (!completed) {
             cancelKiloDeviceAuthorization(sdk.client, attemptID)
-            toast.show({ variant: "error", message: "Kilo sign-in failed. Try /connect again." })
+            toast.show({ variant: "error", message: "Sign-in failed. Try /connect again." })
             if (owns()) dialog.clear()
             return
           }
@@ -130,9 +130,9 @@ export function KiloAutoMethod(props: KiloAutoMethodProps) {
           blocked
             ? {
                 variant: "error",
-                message: "Managed Kilo sign-in must run on the server host. Run `kilo account login` there.",
+                message: "Managed Expert Agent sign-in must run on the server host. Run `expert-agent account login` there.",
               }
-            : { variant: "error", message: "Kilo sign-in failed. Try /connect again." },
+            : { variant: "error", message: "Sign-in failed. Try /connect again." },
         )
         if (owns()) dialog.clear()
         return
@@ -142,7 +142,7 @@ export function KiloAutoMethod(props: KiloAutoMethodProps) {
       // dispose the instance: the callback already disposed it and that event resyncs the store.
       const refresh = () =>
         sync.bootstrap({ fatal: false }).catch((error) => {
-          console.warn("Failed to refresh the Kilo catalog after sign-in:", error)
+          console.warn("Failed to refresh the Expert Agent model catalog after sign-in:", error)
           // The account is signed in; only the picker is stale. Say so, and give the user the one
           // recovery step that reloads the provider/model catalog.
           toast.show({
@@ -191,15 +191,15 @@ export function KiloAutoMethod(props: KiloAutoMethodProps) {
             : !profile
               ? {
                   variant: "warning" as const,
-                  message: "Signed in to Kilo. Could not load organization profile — run /profile to retry.",
+                  message: "Signed in, but could not load the organization profile — run /profile to retry.",
                 }
               : profile.hasPersonalAccount === false
                 ? { variant: "error" as const, message: "Personal account access is disabled." }
                 : profile.hasPersonalAccount === true
-                  ? { variant: "success" as const, message: "Signed in to your Kilo personal account" }
+                  ? { variant: "success" as const, message: "Signed in to your personal account" }
                   : {
                       variant: "warning" as const,
-                      message: "Signed in to Kilo. Could not load organization profile — run /profile to retry.",
+                      message: "Signed in, but could not load the organization profile — run /profile to retry.",
                     }
       toast.show(note)
       if (!owns()) {
@@ -267,7 +267,7 @@ export function KiloAutoMethod(props: KiloAutoMethodProps) {
       if (error instanceof DOMException && error.name === "AbortError") return
 
       // Error fetching profile - fallback to personal account
-      console.warn("Failed to fetch Kilo profile, using personal account:", error)
+      console.warn("Failed to fetch account profile, using personal account:", error)
       setStatus("error")
 
       toast.show({

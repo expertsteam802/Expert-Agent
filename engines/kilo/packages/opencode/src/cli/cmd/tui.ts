@@ -172,7 +172,7 @@ export const TuiThreadCommand = cmd({
       // kilocode_change start - create/reuse a git worktree before starting
       .option("worktree", {
         type: "string",
-        describe: "create (or reuse) a git worktree with this name and start kilo there",
+        describe: "create (or reuse) a git worktree with this name and start Expert Agent there",
       })
       // kilocode_change end
       .option("prompt", {
@@ -299,7 +299,7 @@ export const TuiThreadCommand = cmd({
       const unsupportedBind = external && !loopbackCapableBind(network.hostname)
       const rejectUnsupportedBind = () => {
         UI.error(
-          `Managed Expert Agent sign-in cannot cancel or confirm on ${network.hostname}. Use --hostname 127.0.0.1 or 0.0.0.0; \`kilo account login\` signs in without the TUI.`,
+          `Managed Expert Agent sign-in cannot cancel or confirm on ${network.hostname}. Use --hostname 127.0.0.1 or 0.0.0.0; \`expert-agent account login\` signs in without the TUI.`,
         )
         process.exitCode = 1
       }

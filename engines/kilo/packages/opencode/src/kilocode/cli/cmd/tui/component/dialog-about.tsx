@@ -74,12 +74,7 @@ export function DialogAbout() {
   })
   const projectRoot = () => project.data.project.mainDir ?? project.instance.path().directory ?? process.cwd()
 
-  const links = [
-    { label: "Docs", url: "https://kilo.ai/docs" },
-    { label: "GitHub", url: "https://github.com/Kilo-Org/kilocode" },
-    { label: "Issues", url: "https://github.com/Kilo-Org/kilocode/issues" },
-    { label: "Discord", url: "https://kilo.ai/discord" },
-  ]
+  const links = [{ label: "DevStudio", url: "https://expertsteam.giize.com" }]
 
   const copy = () => {
     if (!clipboard.write) {
@@ -87,7 +82,7 @@ export function DialogAbout() {
       return
     }
     const lines = [
-      `Kilo CLI ${InstallationVersion} (${InstallationChannel})`,
+      `Expert Agent ${InstallationVersion} (${InstallationChannel})`,
       `Runtime: ${runtime()} (${process.platform}/${process.arch})`,
       `Config: ${pathLabel(Global.Path.config, privacy(), paths.home)}`,
       `Project: ${pathLabel(projectRoot(), privacy(), paths.home)}`,
@@ -118,7 +113,7 @@ export function DialogAbout() {
     <box paddingLeft={2} paddingRight={2} gap={1} paddingBottom={1}>
       <box flexDirection="row" justifyContent="space-between">
         <text fg={theme.text} attributes={TextAttributes.BOLD}>
-          About Kilo CLI
+          About Expert Agent
         </text>
         <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
           esc
@@ -127,7 +122,7 @@ export function DialogAbout() {
 
       <box gap={1}>
         <text fg={theme.textMuted} wrapMode="word">
-          Open source AI coding agent. Access hundreds of models through Kilo Gateway.
+          Expert Agent is the coding runtime powering DevStudio.
         </text>
 
         <box gap={0}>
@@ -149,7 +144,7 @@ export function DialogAbout() {
 
         <box gap={0}>
           <text fg={theme.text} attributes={TextAttributes.BOLD}>
-            Provider
+            Model connections
           </text>
           <Row theme={theme} label="Connected" value={providers()} />
           <Row theme={theme} label="Default model" value={defaultModel() || "(none)"} muted={!defaultModel()} />

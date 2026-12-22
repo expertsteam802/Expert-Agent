@@ -2,8 +2,14 @@ name: Publish Expert Agent engine binaries
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    paths:
+      - "package.json"
+      - "src/**"
+      - "engines/opencode/**"
+      - "engines/kilo/**"
+      - ".github/workflows/publish-engine-binaries.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -103,8 +109,9 @@ jobs:
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Expert Agent ${{ github.ref_name }}
+          tag_name: build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Expert Agent build #${{ github.run_number }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
