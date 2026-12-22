@@ -62,7 +62,7 @@ export async function runAccount(args: string[], binary: string): Promise<number
             : "auto"
           : "browser",
       )
-      console.log(org ? "Selected Kilo organization " + org : "Selected Kilo personal account")
+      console.log(org ? "Selected DevStudio organization " + org : "Selected DevStudio personal account")
       return 0
     }
     if (action === "status") {
@@ -92,7 +92,7 @@ export async function runAccount(args: string[], binary: string): Promise<number
         ),
       )
       if (policy) {
-        console.log(`Signed in to Kilo organization ${policy.org}`)
+        console.log(`Signed in to DevStudio organization ${policy.org}`)
         return 0
       }
       const selectCommand = (id: string) =>
@@ -100,7 +100,7 @@ export async function runAccount(args: string[], binary: string): Promise<number
       if (pendingOrganization) {
         // The personal sign-in is committed; the default organization's SSO consent follows in the same flow.
         const { org, name } = pendingOrganization
-        console.log(`Authorizing Kilo organization ${formatOrgLabel(org, name)}...`)
+        console.log(`Authorizing DevStudio organization ${formatOrgLabel(org, name)}...`)
         try {
           await selectPolicyOrganization(
             localAccount,
@@ -111,7 +111,7 @@ export async function runAccount(args: string[], binary: string): Promise<number
             verifyOrganizationSelection(org, signal),
             flow === "device" ? "device" : "auto",
           )
-          console.log(`Signed in to Kilo organization ${org}`)
+          console.log(`Signed in to DevStudio organization ${org}`)
         } catch (error) {
           const detail =
             error instanceof AccountError || error instanceof AccountContextError
@@ -121,22 +121,22 @@ export async function runAccount(args: string[], binary: string): Promise<number
                 : String(error)
           const summary = await readLocalManagedAccountSummary()
           if (summary?.state === "active" && summary.organizationId === org) {
-            console.log(`Signed in to Kilo organization ${org}`)
+            console.log(`Signed in to DevStudio organization ${org}`)
             if (!signal.aborted && detail) console.error(detail)
             return 0
           }
-          console.log("Signed in to the Kilo personal account")
+          console.log("Signed in to the DevStudio personal account")
           if (!signal.aborted && detail) console.error(detail)
           console.error(
-            `Kilo organization ${formatOrgLabel(org, name)} is not authorized yet; run ${selectCommand(org)} to use it.`,
+            `DevStudio organization ${formatOrgLabel(org, name)} is not authorized yet; run ${selectCommand(org)} to use it.`,
           )
         }
         return 0
       }
-      console.log("Signed in to the Kilo personal account")
+      console.log("Signed in to the DevStudio personal account")
       if (organizations.length > 0) {
         console.log(
-          "Available Kilo organizations: " + organizations.map((item) => formatOrgLabel(item.id, item.name)).join(", "),
+          "Available DevStudio organizations: " + organizations.map((item) => formatOrgLabel(item.id, item.name)).join(", "),
         )
         console.log(`Run ${selectCommand("<id>")} to use one.`)
       }
@@ -147,21 +147,21 @@ export async function runAccount(args: string[], binary: string): Promise<number
         const result = await revokeAccount(store, oauth, signal)
         if (result === "local_reset") {
           console.log(
-            "Removed the local Kilo account. A missing credential prevented confirmation of all remote revocations.",
+            "Removed the local DevStudio account. A missing credential prevented confirmation of all remote revocations.",
           )
         } else {
-          console.log("Signed out of the Kilo personal account")
+          console.log("Signed out of the DevStudio personal account")
         }
         return 0
       }
       const record = await store.read(signal)
       if (record?.phase === "revoking" || record?.phase === "verifying")
         throw new AccountError(
-          "Kilo sign-out is pending; run " + binary + " account logout again",
+          "DevStudio sign-out is pending; run " + binary + " account logout again",
           "revocation_pending",
         )
       const grant = record?.phase === "active" ? record.grant : undefined
-      if (!grant) throw new AccountError("Not signed in to the Kilo personal account")
+      if (!grant) throw new AccountError("Not signed in to the DevStudio personal account")
       const payload = JSON.stringify((await oauth.profile(grant, signal)).profile)
       const written = Promise.withResolvers<void>()
       process.stdout.write(payload + "\n", (error) => (error ? written.reject(error) : written.resolve()))
@@ -169,10 +169,10 @@ export async function runAccount(args: string[], binary: string): Promise<number
       return 0
     })
   } catch (error) {
-    if (cancel.signal.aborted) console.error("Kilo account operation cancelled")
+    if (cancel.signal.aborted) console.error("DevStudio account operation cancelled")
     else if (error instanceof AccountContextError) console.error(error.message)
     else if (error instanceof AccountError) console.error(error.message)
-    else console.error("Kilo account operation failed; check the connection and account store, then retry.")
+    else console.error("DevStudio account operation failed; check the connection and account store, then retry.")
     return 1
   } finally {
     process.removeListener("SIGINT", abort)
