@@ -312,6 +312,6 @@ export async function detectRepo(): Promise<string> {
   }
 
   throw new Error(
-    "cannot locate Expert Agent source checkout; set KILO_DEV_REPO=/path/to/kilocode or run ./bin/expert-agent-dev dev-setup from the repo",
+    "cannot locate Expert Agent source checkout; set KILO_DEV_REPO=/path/to/Expert-Agent or run ./bin/expert-agent-dev dev-setup from the repo",
   )
 }
