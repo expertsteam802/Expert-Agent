@@ -171,7 +171,7 @@ test("rejects old or incorrectly bound cloud session grants without dispatching 
   outcome = "interaction_required"
   await expect(run(policy)).rejects.toMatchObject({ reason: "organization_access_blocked" })
   outcome = "wrong_org"
-  await expect(run(policy)).rejects.toThrow("Unexpected Kilo grant binding")
+  await expect(run(policy)).rejects.toThrow("Unexpected DevStudio grant binding")
   expect(reads).toBe(0)
 })
 
@@ -593,7 +593,7 @@ test("device organization selection reports the issuer's refusal reason", async 
   }
   await rejects(oauth.acquirePolicy(org, grant, () => {}, async () => {}, signal, receive, "device"), {
     reason: "denied",
-    message: "Kilo device sign-in was refused: " + grantLimit,
+    message: "DevStudio device sign-in was refused: " + grantLimit,
   })
   expect(received).toBe(false)
 })
@@ -824,11 +824,11 @@ test.each([
 })
 
 test.each([
-  { name: "grant limit", description: grantLimit, message: "Kilo device sign-in was refused: " + grantLimit },
-  { name: "user denial", description: "the user denied the device", message: "Kilo device sign-in was denied" },
-  { name: "line break", description: "a\nb", message: "Kilo device sign-in was denied" },
-  { name: "oversized", description: "x".repeat(201), message: "Kilo device sign-in was denied" },
-  { name: "quote", description: 'say "hi"', message: "Kilo device sign-in was denied" },
+  { name: "grant limit", description: grantLimit, message: "DevStudio device sign-in was refused: " + grantLimit },
+  { name: "user denial", description: "the user denied the device", message: "DevStudio device sign-in was denied" },
+  { name: "line break", description: "a\nb", message: "DevStudio device sign-in was denied" },
+  { name: "oversized", description: "x".repeat(201), message: "DevStudio device sign-in was denied" },
+  { name: "quote", description: 'say "hi"', message: "DevStudio device sign-in was denied" },
 ])("device flow access_denied reports a sanitized description: $name", async ({ description, message }) => {
   let polls = 0
   const oauth = client(
@@ -863,14 +863,14 @@ test("browser code exchange access_denied reports the issuer's refusal reason", 
   )
   await rejects(oauth.acquire("browser", key, () => {}, async () => {}, signal), {
     reason: "denied",
-    message: "Kilo browser sign-in was refused: " + grantLimit,
+    message: "DevStudio browser sign-in was refused: " + grantLimit,
   })
   expect(exchanges).toBe(1)
 })
 
 test.each([
-  { name: "grant limit", description: grantLimit, message: "Kilo browser sign-in was refused: " + grantLimit },
-  { name: "line break", description: "a\nb", message: "Kilo browser sign-in was denied" },
+  { name: "grant limit", description: grantLimit, message: "DevStudio browser sign-in was refused: " + grantLimit },
+  { name: "line break", description: "a\nb", message: "DevStudio browser sign-in was denied" },
 ])("browser callback access_denied reports a sanitized description: $name", async ({ description, message }) => {
   const requests: string[] = []
   const oauth = client(
@@ -1045,7 +1045,7 @@ test("mints separately for pinned balance and rejects a different receiver subje
     if (request.url.endsWith("/balance")) return Response.json({ balance: 17, isDepleted: false })
     return Response.json({ user: { id: "different-subject", email: "fixture@example.invalid", name: null } })
   }))
-  await rejects(oauth.profile(grant, signal), /Unexpected Kilo profile identity/)
+  await rejects(oauth.profile(grant, signal), /Unexpected DevStudio profile identity/)
   expect(await oauth.balance(grant, signal)).toEqual({ balance: 17, isDepleted: false, scope: "personal" })
   expect(proofs.size).toBe(2)
   expect(paths).toEqual([
@@ -1303,8 +1303,8 @@ test("status validates grant binding before local expiry and distinguishes activ
 
   // Binding mismatch with a past exp must fail closed instead of returning false.
   reply = { ...reply, sub: "different-subject" }
-  await expect(oauth.status(grant, signal)).rejects.toThrow("Unexpected Kilo grant binding")
-  await expect(oauth.status(grant, signal, { checkLocalExpiry: false })).rejects.toThrow("Unexpected Kilo grant binding")
+  await expect(oauth.status(grant, signal)).rejects.toThrow("Unexpected DevStudio grant binding")
+  await expect(oauth.status(grant, signal, { checkLocalExpiry: false })).rejects.toThrow("Unexpected DevStudio grant binding")
 
   // Explicit issuer active:false is authoritatively inactive.
   reply = { active: false }
@@ -1689,7 +1689,7 @@ test("a stored profile-only grant gives a sign-out and sign-in remedy without se
     return failure("invalid_scope")
   }))
   await expect(oauth.gateway(grant, "http://localhost:3010/api/v1/models", {}, signal, () => {})).rejects.toThrow(
-    "Sign out of Kilo and sign in again to authorize Kilo Gateway.",
+    "Sign out of your DevStudio account and sign in again to reconnect.",
   )
   expect(targets).toEqual([`${issuer}/token`])
 })
