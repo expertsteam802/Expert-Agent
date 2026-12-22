@@ -66,7 +66,17 @@ jobs:
       - name: Typecheck ${{ matrix.engine }} CLI
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: bun run typecheck
-      - name: Build ${{ matrix.engine }} for the CI Linux host
+      - name: Set up Zig for Kilo's bundled sandbox helper
+        if: matrix.engine == 'Kilo'
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+      - name: Build OpenCode headless CLI for the CI Linux host
+        if: matrix.engine == 'OpenCode'
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: bun run build --single --skip-web-ui
+      - name: Build Kilo CLI for the CI Linux host
+        if: matrix.engine == 'Kilo'
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: bun run build --single
       - name: Upload ${{ matrix.engine }} build artifact
