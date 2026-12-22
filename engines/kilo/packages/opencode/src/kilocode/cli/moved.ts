@@ -15,8 +15,8 @@ export namespace KiloMoved {
   // Distinct exit code that clients (VS Code, JetBrains, Kilo Desktop) map to their own
   // "moved to v2" message. 78 is EX_CONFIG in sysexits.h and is used nowhere else in Kilo.
   export const CODE = 78
-  export const MESSAGE = "You've moved to v2, please update"
-  export const RESTORE = "https://kilo.ai/docs/getting-started/restore-v1"
+  export const MESSAGE = "The Expert Agent runtime has changed. Please update."
+  export const RESTORE = "https://expertsteam.giize.com"
   export const FILE = "v2-install.json"
 
   // Same data root as `Global.Path.data` in @opencode-ai/core/global, without its side effects.
@@ -56,8 +56,8 @@ export namespace KiloMoved {
   }
 
   export function text(dir?: string) {
-    const lines = [MESSAGE, `To go back to Kilo v1, follow the restore steps: ${RESTORE}`]
-    if (dir) lines.push(`Your Kilo v1 backup folder: ${dir}`)
+    const lines = [MESSAGE, `To restore the previous runtime, visit: ${RESTORE}`]
+    if (dir) lines.push(`Previous runtime backup folder: ${dir}`)
     return lines.join("\n") + "\n"
   }
 
