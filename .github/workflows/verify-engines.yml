@@ -34,7 +34,7 @@ jobs:
         with:
           bun-version: 1.4.4
       - name: Test engine selector
-        run: bun test
+        run: bun test ./test
 
   engine-typecheck:
     runs-on: ubuntu-latest
