@@ -35,14 +35,16 @@ jobs:
         run: |
           set -euo pipefail
 
+          mkdir -p engines/opencode engines/kilo
+
           git remote add upstream-opencode https://github.com/anomalyco/opencode.git
           git fetch --depth=1 upstream-opencode dev
-          git read-tree --prefix=engines/opencode/ -u FETCH_HEAD
+          git archive --format=tar FETCH_HEAD | tar -xf - -C engines/opencode
           git add -A engines/opencode
 
           git remote add upstream-kilo https://github.com/Kilo-Org/kilocode.git
           git fetch --depth=1 upstream-kilo main
-          git read-tree --prefix=engines/kilo/ -u FETCH_HEAD
+          git archive --format=tar FETCH_HEAD | tar -xf - -C engines/kilo
           git add -A engines/kilo
 
           git commit -m "Import complete OpenCode and Kilo engine sources"
