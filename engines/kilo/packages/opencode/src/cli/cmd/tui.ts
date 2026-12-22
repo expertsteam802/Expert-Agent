@@ -299,7 +299,7 @@ export const TuiThreadCommand = cmd({
       const unsupportedBind = external && !loopbackCapableBind(network.hostname)
       const rejectUnsupportedBind = () => {
         UI.error(
-          `Managed Expert Agent sign-in cannot cancel or confirm on ${network.hostname}. Use --hostname 127.0.0.1 or 0.0.0.0; \`kilo account login\` signs in without the TUI.`,
+          `Managed Expert Agent sign-in cannot cancel or confirm on ${network.hostname}. Use --hostname 127.0.0.1 or 0.0.0.0; \`expert-agent account login\` signs in without the TUI.`,
         )
         process.exitCode = 1
       }
