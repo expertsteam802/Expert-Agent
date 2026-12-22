@@ -78,7 +78,7 @@ jobs:
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: |
           ./dist/@kilocode/cli-linux-x64/bin/kilo --help > /tmp/expert-agent-kilo-help.txt
-          grep -q "expert-agent [project]" /tmp/expert-agent-kilo-help.txt
+          grep -Fq "expert-agent [project]" /tmp/expert-agent-kilo-help.txt
           ! grep -Eiq "Kilo account profile|kilo daemon|kilo\.local|kilodev|opencode" /tmp/expert-agent-kilo-help.txt
 
       - name: Package binary and runtime assets
