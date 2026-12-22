@@ -23,6 +23,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: verify-expert-agent
+  cancel-in-progress: true
+
 jobs:
   selector:
     runs-on: ubuntu-latest
