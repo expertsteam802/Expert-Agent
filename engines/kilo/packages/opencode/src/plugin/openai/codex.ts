@@ -168,12 +168,12 @@ async function refreshAccessToken(refreshToken: string, issuer = ISSUER, signal?
   return response.json()
 }
 
-// kilocode_change start - retain Kilo-branded OAuth callback until the shared page supports Kilo branding
+// kilocode_change start - retain Expert Agent-branded OAuth callback until the shared page supports Kilo branding
 const HTML_SUCCESS = `<!doctype html>
 <html>
   <head>
     <!-- kilocode_change start -->
-    <title>Kilo - Codex Authorization Successful</title>
+    <title>Expert Agent - Codex Authorization Successful</title>
     <!-- kilocode_change end -->
     <style>
       body {
@@ -206,7 +206,7 @@ const HTML_SUCCESS = `<!doctype html>
     <div class="container">
       <h1>Authorization Successful</h1>
       <!-- kilocode_change start -->
-      <p>You can close this window and return to Kilo.</p>
+      <p>You can close this window and return to Expert Agent.</p>
       <!-- kilocode_change end -->
     </div>
     <script>
@@ -219,7 +219,7 @@ export const renderOAuthError = (error: string) => `<!doctype html>
 <html>
   <head>
     <!-- kilocode_change start -->
-    <title>Kilo - Codex Authorization Failed</title>
+    <title>Expert Agent - Codex Authorization Failed</title>
     <!-- kilocode_change end -->
     <style>
       body {
