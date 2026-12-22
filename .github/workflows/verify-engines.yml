@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-expert-agent
+  group: verify-expert-agent-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -75,10 +75,32 @@ jobs:
         if: matrix.engine == 'OpenCode'
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: bun run build --single --skip-web-ui
+      - name: Smoke test Expert Agent OpenCode branding
+        if: matrix.engine == 'OpenCode'
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: |
+          ./dist/cli-linux-x64/bin/opencode --version | grep -q "expert-agent"
+          ./dist/cli-linux-x64/bin/opencode --help > /tmp/expert-agent-opencode-help.txt
+          grep -q "expert-agent <subcommand>" /tmp/expert-agent-opencode-help.txt
+          ! grep -qi "opencode" /tmp/expert-agent-opencode-help.txt
       - name: Build Kilo CLI for the CI Linux host
         if: matrix.engine == 'Kilo'
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: bun run build --single
+      - name: Test branded Kilo engine commands
+        if: matrix.engine == 'Kilo'
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: bun test test/kilocode/cli/profile.test.ts test/kilocode/cli/dev-setup.test.ts
+      - name: Smoke test Expert Agent Kilo branding
+        if: matrix.engine == 'Kilo'
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: |
+          ./dist/@kilocode/cli-linux-x64/bin/kilo --help > /tmp/expert-agent-kilo-help.txt
+          grep -Fq "expert-agent [project]" /tmp/expert-agent-kilo-help.txt
+          if grep -Eiq "Kilo|kilocode|kilo\\.local|kilodev|opencode" /tmp/expert-agent-kilo-help.txt; then
+            grep -Ein "Kilo|kilocode|kilo\\.local|kilodev|opencode" /tmp/expert-agent-kilo-help.txt
+            exit 1
+          fi
       - name: Upload ${{ matrix.engine }} build artifact
         uses: actions/upload-artifact@v4
         with:

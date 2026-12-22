@@ -6,7 +6,7 @@ import { Flag } from "@opencode-ai/core/flag/flag"
 export const ServeCommand = effectCmd({
   command: "serve",
   builder: (yargs) => withNetworkOptions(yargs),
-  describe: "starts a headless kilo server",
+  describe: "starts a headless Expert Agent server",
   // Server loads instances per-request via x-kilo-directory header — no
   // need for an ambient project InstanceContext at startup.
   instance: false, // kilocode_change
@@ -21,7 +21,7 @@ export const ServeCommand = effectCmd({
     // kilocode_change start
     const urls = server.urls
 
-    console.log(`kilo server listening on ${urls.bind}`)
+    console.log(`Expert Agent server listening on ${urls.bind}`)
     if (urls.local !== urls.bind) console.log(`  Local:   ${urls.local}`)
     if (urls.network) console.log(`  Network: ${urls.network}`)
     // kilocode_change end

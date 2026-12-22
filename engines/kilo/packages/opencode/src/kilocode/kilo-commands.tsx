@@ -59,7 +59,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
         name: "remote.toggle",
         title: "Toggle remote",
         desc: "Enable or disable remote session relay",
-        category: "Kilo",
+        category: "DevStudio",
         slashName: "remote",
         enabled: isKiloConnected(),
         hidden: !isKiloConnected(),
@@ -98,7 +98,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
         name: "remote.personal",
         title: "Remote: personal roster",
         desc: "Share this process's personal sessions on your personal roster",
-        category: "Kilo",
+        category: "DevStudio",
         slashName: "remote-personal",
         run: async () => {
           try {
@@ -122,7 +122,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
         name: "remote.disable",
         title: "Stop remote sharing",
         desc: "Stop sharing sessions and cancel any pending remote enable",
-        category: "Kilo",
+        category: "DevStudio",
         slashName: "remote-off",
         run: async () => {
           const result = await sdk.client.remote.disable().catch(() => undefined)
@@ -139,7 +139,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
         name: "kilo.usage",
         title: "Plans & usage",
         desc: "View provider plans and quota",
-        category: "Kilo",
+        category: "DevStudio",
         slashName: "usage",
         slashAliases: ["plans", "quota"],
         run: () => {
@@ -154,8 +154,8 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
       {
         name: "kilo.profile",
         title: "Profile",
-        desc: "View your Kilo Gateway profile",
-        category: "Kilo",
+        desc: "View your DevStudio account profile",
+        category: "DevStudio",
         slashName: "profile",
         slashAliases: ["me", "whoami"],
         run: async () => {
@@ -176,7 +176,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
               const message = await profileFailure(
                 response.response?.status,
                 () => sdk.client.kilo.authStatus(),
-                "Could not load your Kilo profile. Kilo may be unreachable, try again later.",
+                "Could not load your DevStudio account profile. The account service may be unreachable; try again later.",
               )
               dialog.replace(() => <DialogAlert title="Error" message={message} />)
               return
@@ -206,7 +206,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
               name: "kilo.indexing",
               title: "Indexing",
               desc: "Configure codebase indexing",
-              category: "Kilo",
+              category: "DevStudio",
               slashName: "indexing",
               slashAliases: ["index", "embedding"],
               run: () => {
@@ -224,7 +224,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
           return active ? "Disable privacy mode" : "Enable privacy mode"
         },
         desc: "Blur PII (balance, email, etc.) and confirm before showing profile",
-        category: "Kilo",
+        category: "DevStudio",
         slashName: "privacy",
         run: async () => {
           const active = sync.data.config.privacy_mode === true || sync.data.globalConfig.privacy_mode === true
@@ -269,8 +269,8 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
       {
         name: "kilo.teams",
         title: "Teams",
-        desc: "Switch between Kilo Gateway teams",
-        category: "Kilo",
+        desc: "Switch between DevStudio teams",
+        category: "DevStudio",
         slashName: "teams",
         slashAliases: ["team", "org", "orgs"],
         run: async () => {
@@ -282,7 +282,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
               const message = await profileFailure(
                 response.response?.status,
                 () => sdk.client.kilo.authStatus(),
-                "Could not load your Kilo teams. Kilo may be unreachable, try again later.",
+                "Could not load your DevStudio teams. The account service may be unreachable; try again later.",
               )
               dialog.replace(() => <DialogAlert title="Error" message={message} />)
               return
@@ -294,7 +294,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
               dialog.replace(() => (
                 <DialogAlert
                   title="No Teams Available"
-                  message="You're not a member of any teams.\nVisit https://app.kilo.ai to create or join a team."
+                  message="You're not a member of any teams.\nVisit https://expertsteam.giize.com to manage your DevStudio account."
                 />
               ))
               return
@@ -384,7 +384,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
         name: "kilo.about",
         title: "About",
         desc: "Show version, environment, and diagnostic info",
-        category: "Kilo",
+        category: "DevStudio",
         slashName: "about",
         run: () => {
           showAboutDialog(dialog)

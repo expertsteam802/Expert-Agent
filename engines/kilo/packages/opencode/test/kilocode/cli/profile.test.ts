@@ -129,7 +129,7 @@ describe("profile CLI formatting", () => {
       exit: (code) => codes.push(code),
     })
 
-    expect(errors).toEqual(["Not signed in to Kilo. Run `kilo account login` to sign in."])
+    expect(errors).toEqual(["Not signed in to DevStudio. Run `expert-agent account login` to sign in."])
     expect(codes).toEqual([1])
   })
 
@@ -147,7 +147,7 @@ describe("profile CLI formatting", () => {
     })
 
     expect(errors).toEqual([
-      "Could not load your Kilo profile, try again later (account store is unavailable)",
+      "Could not load your DevStudio account profile, try again later (account store is unavailable)",
     ])
     expect(codes).toEqual([1])
   })
@@ -322,7 +322,7 @@ describe("profile CLI formatting", () => {
       state: { state: "failed", reason: "rate_limited" },
     }))
 
-    expect(errors).toEqual(["Kilo is rate-limiting profile reads. Retry shortly."])
+    expect(errors).toEqual(["DevStudio account service is rate-limiting profile reads. Retry shortly."])
     expect(codes).toEqual([1])
   })
 
@@ -331,7 +331,7 @@ describe("profile CLI formatting", () => {
       throw new AccountError("Kilo token service could not complete the request", "rate_limited", 42)
     })
 
-    expect(errors).toEqual(["Kilo is rate-limiting profile reads. Retry in 42 seconds."])
+    expect(errors).toEqual(["DevStudio account service is rate-limiting profile reads. Retry in 42 seconds."])
     expect(codes).toEqual([1])
   })
 
@@ -340,7 +340,7 @@ describe("profile CLI formatting", () => {
       throw new AccountError("Another Kilo account operation is running", "account_busy")
     })
 
-    expect(errors).toEqual(["Another Kilo account operation is running. Try again shortly."])
+    expect(errors).toEqual(["Another account operation is running. Try again shortly."])
     expect(codes).toEqual([1])
   })
 
@@ -349,7 +349,7 @@ describe("profile CLI formatting", () => {
       throw new AccountError("Kilo token service could not complete the request", "unavailable")
     })
 
-    expect(errors).toEqual(["Kilo profile is temporarily unavailable. Check your connection and try again."])
+    expect(errors).toEqual(["DevStudio account profile is temporarily unavailable. Check your connection and try again."])
     expect(codes).toEqual([1])
   })
 
@@ -358,7 +358,7 @@ describe("profile CLI formatting", () => {
       throw new DOMException("The operation was aborted due to timeout", "TimeoutError")
     })
 
-    expect(errors).toEqual(["Kilo profile is temporarily unavailable. Check your connection and try again."])
+    expect(errors).toEqual(["DevStudio account profile is temporarily unavailable. Check your connection and try again."])
     expect(codes).toEqual([1])
   })
 
@@ -368,7 +368,7 @@ describe("profile CLI formatting", () => {
     })
 
     expect(errors).toEqual([
-      "Your Kilo sign-in is inactive. Run `kilo account logout`, then `kilo account login`.",
+      "Your DevStudio sign-in is inactive. Run `expert-agent account logout`, then `expert-agent account login`.",
     ])
     expect(codes).toEqual([1])
   })
@@ -379,7 +379,7 @@ describe("profile CLI formatting", () => {
     })
 
     expect(errors).toEqual([
-      "Kilo could not confirm the signed-in account. Run `kilo account logout`, then `kilo account login`.",
+      "DevStudio could not confirm the signed-in account. Run `expert-agent account logout`, then `expert-agent account login`.",
     ])
     expect(codes).toEqual([1])
   })
