@@ -2,7 +2,7 @@ import type { Argv } from "yargs"
 import { cmd } from "../../../cli/cmd/cmd"
 
 /**
- * Yargs descriptor for `kilo account` so `kilo --help` and `kilo help` document it.
+ * Yargs descriptor for `expert-agent account` so `expert-agent --help` and `expert-agent help` document it.
  * Direct `kilo account ...` invocations still take the fast pre-yargs intercept in `src/index.ts`.
  */
 export const KiloAccountCommand = cmd({
@@ -34,6 +34,6 @@ export const KiloAccountCommand = cmd({
     const { runAccount } = await import("../../account")
     const args = process.argv.slice(2)
     const start = args.indexOf("account")
-    process.exitCode = await runAccount(start === -1 ? ["account"] : args.slice(start), "kilo")
+    process.exitCode = await runAccount(start === -1 ? ["account"] : args.slice(start), "expert-agent")
   },
 })
