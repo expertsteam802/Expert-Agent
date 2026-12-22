@@ -1,0 +1,64 @@
+name: Verify Expert Agent engines
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "src/**"
+      - "test/**"
+      - "engines/opencode/**"
+      - "engines/kilo/**"
+      - ".github/workflows/verify-engines.yml"
+  pull_request:
+    paths:
+      - "package.json"
+      - "src/**"
+      - "test/**"
+      - "engines/opencode/**"
+      - "engines/kilo/**"
+      - ".github/workflows/verify-engines.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selector:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Test engine selector
+        run: bun test
+
+  engine-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: OpenCode
+            root: engines/opencode
+            package: packages/cli
+          - engine: Kilo
+            root: engines/kilo
+            package: packages/opencode
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install ${{ matrix.engine }} dependencies
+        working-directory: ${{ matrix.root }}
+        run: bun install --frozen-lockfile
+      - name: Typecheck ${{ matrix.engine }} CLI
+        working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        run: bun run typecheck
