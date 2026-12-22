@@ -154,7 +154,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
       {
         name: "kilo.profile",
         title: "Profile",
-        desc: "View your Kilo Gateway profile",
+        desc: "View your DevStudio account profile",
         category: "Kilo",
         slashName: "profile",
         slashAliases: ["me", "whoami"],
@@ -176,7 +176,7 @@ export function registerKiloCommands(useSDK: () => UseSDK) {
               const message = await profileFailure(
                 response.response?.status,
                 () => sdk.client.kilo.authStatus(),
-                "Could not load your Kilo profile. Kilo may be unreachable, try again later.",
+                "Could not load your DevStudio account profile. The account service may be unreachable; try again later.",
               )
               dialog.replace(() => <DialogAlert title="Error" message={message} />)
               return
