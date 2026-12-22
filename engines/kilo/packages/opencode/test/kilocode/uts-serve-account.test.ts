@@ -730,7 +730,7 @@ test.each(["context", "policy"])(
           state: {
             status: "unavailable",
             reason: "context_unavailable",
-            message: "Kilo account context is temporarily unavailable. Try again shortly.",
+            message: "DevStudio account context is temporarily unavailable. Try again shortly.",
           },
         }
       return {
@@ -749,7 +749,7 @@ test.each(["context", "policy"])(
     issuer.silentPolicy = async (target) => ({ ...grant, org: target })
     if (fault === "policy")
       issuer.policy = async () => {
-        throw new AccountError("Kilo token service refused the policy request", "denied")
+        throw new AccountError("DevStudio account service refused the policy request", "denied")
       }
     else issuer.policy = async () => ({ origin: "http://127.0.0.1:1", access: randomUUID(), expiresAt })
     const challenge = await account.start("device")
@@ -769,7 +769,7 @@ test.each(["mismatch", "unavailable", "no-org"])(
     const { account, issuer, issued, storeState, events } = fixture()
     const expiresAt = Date.now() + 60_000
     issuer.organizations = async () => {
-      if (fault === "mismatch") throw new AccountError("Unexpected Kilo profile identity", "account_mismatch")
+      if (fault === "mismatch") throw new AccountError("Unexpected DevStudio profile identity", "account_mismatch")
       if (fault === "unavailable")
         return {
           expiresAt,
@@ -777,7 +777,7 @@ test.each(["mismatch", "unavailable", "no-org"])(
           state: {
             status: "unavailable",
             reason: "context_unavailable",
-            message: "Kilo account context is temporarily unavailable. Try again shortly.",
+            message: "DevStudio account context is temporarily unavailable. Try again shortly.",
           },
         }
       return {
@@ -827,7 +827,7 @@ test("refuses concurrent enrollment and correlates authorize, callback, and canc
   expect(await account.read()).toEqual({ state: { state: "signed_out" } })
 })
 
-const grantLimitRefusal = "Kilo device sign-in was refused: too many grants; disconnect an existing sign-in and retry"
+const grantLimitRefusal = "DevStudio device sign-in was refused: too many grants; disconnect an existing sign-in and retry"
 
 test("a denied enrollment reports the issuer's refusal text to every callback for that attempt", async () => {
   const { account, issued } = fixture()
@@ -934,7 +934,7 @@ test("a stored organization selection binds hosted work while explicit Personal 
         : Response.json({ result: { data: { integrationInstalled: false, repositories: [] } } })
     },
   })
-  // `kilo account select-organization` in another process stores the selection with the account.
+  // `expert-agent account select-organization` in another process stores the selection with the account.
   const active = storeState.record
   if (active?.phase !== "active") throw new Error("expected an active fixture account")
   storeState.record = { ...active, policy: { ...grant, org } }
@@ -992,7 +992,7 @@ test("an organization published while account validation is in flight never disp
   clock.now = 1_000
   const listed = Effect.runPromise(cloud.list())
   await introspecting.promise
-  // `kilo account select-organization` in another process publishes a selection during introspection.
+  // `expert-agent account select-organization` in another process publishes a selection during introspection.
   const active = storeState.record
   if (active?.phase !== "active") throw new Error("expected an active fixture account")
   storeState.record = { ...active, policy: { ...grant, org } }
@@ -1459,7 +1459,7 @@ test("a throttled introspection backoff is preserved across reads", async () => 
   await store.write({ phase: "active", grant })
   issuer.status = async () => {
     counts.status++
-    throw new AccountError("Kilo sign-in is rate-limited; retry in 30 seconds", "rate_limited", 30)
+    throw new AccountError("DevStudio sign-in is rate-limited; retry in 30 seconds", "rate_limited", 30)
   }
   expect(await account.read()).toEqual({ state: { state: "failed", reason: "rate_limited", retryAfterSeconds: 30 } })
   expect(await account.read(false, true)).toEqual({
@@ -2101,7 +2101,7 @@ test("retries revocation in process when an issued grant cannot be journaled", a
     refused.add("current")
     await rejects(select(), {
       reason: "store_unavailable",
-      message: "Kilo could not save the organization grant or confirm its revocation",
+      message: "DevStudio could not save the organization grant or confirm its revocation",
     })
     expect(attempts).toEqual(["current", "current", "current"])
   } finally {
@@ -2877,7 +2877,7 @@ test("accountFailure preserves AccountContextError reasons instead of collapsing
     accountFailure(
       new AccountContextError({
         reason: "locked_organization_access_blocked",
-        message: "Access to the required Kilo organization is blocked.",
+        message: "Access to the required DevStudio organization is blocked.",
       }),
     ),
   ).toEqual({ state: "failed", reason: "organization_access_blocked" })
@@ -3036,7 +3036,7 @@ test("runAccountStatus threads stored organizationRequired through readAccountSt
   }
   const output = lines.join("\n")
   expect(output).toContain("organization authorization required")
-  expect(output).toContain("kilo account personal")
+  expect(output).toContain("expert-agent account personal")
   expect(output).not.toContain("Selected account: Personal")
 })
 
