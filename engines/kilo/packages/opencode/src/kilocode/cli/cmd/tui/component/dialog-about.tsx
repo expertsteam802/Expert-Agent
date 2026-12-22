@@ -74,12 +74,7 @@ export function DialogAbout() {
   })
   const projectRoot = () => project.data.project.mainDir ?? project.instance.path().directory ?? process.cwd()
 
-  const links = [
-    { label: "Docs", url: "https://expertsteam.giize.com" },
-    { label: "GitHub", url: "https://expertsteam.giize.com" },
-    { label: "Issues", url: "https://expertsteam.giize.com/issues" },
-    { label: "Discord", url: "https://expertsteam.giize.com" },
-  ]
+  const links = [{ label: "DevStudio", url: "https://expertsteam.giize.com" }]
 
   const copy = () => {
     if (!clipboard.write) {
