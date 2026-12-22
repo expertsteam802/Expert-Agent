@@ -35,19 +35,19 @@ export async function openTenantRoster(
   const account = await localAccount(async (store, oauth) => {
     const record = await store.read(AbortSignal.timeout(10_000))
     const version = store.version()
-    if (!record) throw new RemoteAccessError("signed_out", "Sign in to Kilo. Run `kilo account login`.")
+    if (!record) throw new RemoteAccessError("signed_out", "Sign in to DevStudio. Run `expert-agent account login`.")
     if (record.phase !== "active" || version === null || record.grant.sub !== store.verifiedSubject()) {
-      throw new AccountError("Your Kilo sign-in is inactive", "inactive")
+      throw new AccountError("Your DevStudio sign-in is inactive", "inactive")
     }
     if (!(await oauth.status(record.grant, AbortSignal.timeout(10_000)))) {
-      throw new AccountError("Your Kilo sign-in is inactive", "inactive")
+      throw new AccountError("Your DevStudio sign-in is inactive", "inactive")
     }
     return { subject: record.grant.sub, version }
   })
   const checkBinding = () => {
     const current = accountLocation()
     if (current.dir !== dir || current.env !== env || localAccountVersion() !== account.version) {
-      throw new AccountError("Your Kilo account changed; restart remote access", "inactive")
+      throw new AccountError("Your DevStudio account changed; restart remote access", "inactive")
     }
   }
   const path = rosterDirectory(dir, env, account.subject)
@@ -57,7 +57,7 @@ export async function openTenantRoster(
     const signal = AbortSignal.timeout(30_000)
     const record = await store.read(signal)
     if (record?.phase === "active") {
-      if (record.grant.sub !== account.subject) throw new AccountError("Unexpected Kilo roster account")
+      if (record.grant.sub !== account.subject) throw new AccountError("Unexpected DevStudio roster account")
       try {
         const credential = await oauth.liveRosterCredential(record.grant, signal)
         checkBinding()
@@ -68,7 +68,7 @@ export async function openTenantRoster(
         await store.clear(signal)
       }
     } else if (record) {
-      throw new AccountError("Your Kilo roster grant is inactive", "inactive")
+      throw new AccountError("Your DevStudio roster grant is inactive", "inactive")
     }
     const key = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
       .privateKey.export({ type: "pkcs8", format: "der" })
