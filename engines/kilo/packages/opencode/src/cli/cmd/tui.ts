@@ -139,12 +139,12 @@ export function resolveThreadDirectory(project?: string, envPWD = process.env.PW
 
 export const TuiThreadCommand = cmd({
   command: "$0 [project]",
-  describe: "start kilo tui", // kilocode_change
+  describe: "start the Expert Agent terminal interface", // kilocode_change
   builder: (yargs) =>
     withNetworkOptions(yargs)
       .positional("project", {
         type: "string",
-        describe: "path to start kilo in", // kilocode_change
+        describe: "path to start Expert Agent in", // kilocode_change
       })
       .option("model", {
         type: "string",
@@ -299,7 +299,7 @@ export const TuiThreadCommand = cmd({
       const unsupportedBind = external && !loopbackCapableBind(network.hostname)
       const rejectUnsupportedBind = () => {
         UI.error(
-          `Managed Kilo sign-in cannot cancel or confirm on ${network.hostname}. Use --hostname 127.0.0.1 or 0.0.0.0; \`kilo account login\` signs in without the TUI.`,
+          `Managed Expert Agent sign-in cannot cancel or confirm on ${network.hostname}. Use --hostname 127.0.0.1 or 0.0.0.0; \`kilo account login\` signs in without the TUI.`,
         )
         process.exitCode = 1
       }
@@ -466,8 +466,8 @@ export const TuiThreadCommand = cmd({
             // A listener that never bound must leave the user with a retry, not a dead TUI. Set the
             // exit code and return: the finally below awaits the worker teardown once, then the
             // normal process exit honors this code.
-            UI.error("Kilo sign-in could not start its local listener. Retry the command.")
-            console.error("Kilo managed listener failed to start", error)
+            UI.error("Expert Agent sign-in could not start its local listener. Retry the command.")
+            console.error("Expert Agent managed listener failed to start", error)
             process.exitCode = 1
             return
           }
