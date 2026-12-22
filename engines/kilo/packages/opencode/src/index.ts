@@ -107,7 +107,7 @@ let cli = yargs(args) // kilocode_change
     process.env.KILO_PID = String(process.pid)
     await KiloCli.bootstrap(opts) // kilocode_change - env tagging, telemetry init, legacy JSON-to-SQLite migration, and auth migration
     // kilocode_change start - retain Kilo process/run correlation metadata in startup logs
-    Log.Default.info("opencode", {
+    Log.Default.info("Expert Agent", {
       version: InstallationVersion,
       command: args[0] ?? "", // avoid persisting prompts, passwords, tokens, headers, or environment values
       process_role: metadata.processRole,
