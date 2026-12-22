@@ -60,15 +60,32 @@ jobs:
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
         run: bun run typecheck
 
+      # OpenCode defaults branch builds to a synthetic 0.0.0-main-* version.
+      # Pin its embedded version to the CLI package version while keeping a
+      # truthful Expert Agent channel. Kilo's build remains untouched.
       - name: Build selected engine
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
-        run: ${{ matrix.build_command }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ matrix.engine }}" == "opencode" ]]; then
+            VERSION="$(node -p "require('./package.json').version")"
+            OPENCODE_VERSION="$VERSION" OPENCODE_CHANNEL=expertsteam ${{ matrix.build_command }}
+          else
+            ${{ matrix.build_command }}
+          fi
 
-      - name: Smoke test OpenCode branding
+      - name: Smoke test OpenCode branding and version
         if: matrix.engine == 'opencode'
         working-directory: ${{ matrix.root }}/${{ matrix.package }}
+        shell: bash
         run: |
-          ./dist/cli-linux-x64/bin/opencode --version | grep -q "expert-agent"
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          VERSION_OUTPUT="$(./dist/cli-linux-x64/bin/opencode --version)"
+          printf '%s\\n' "$VERSION_OUTPUT"
+          grep -Fq "expert-agent" <<< "$VERSION_OUTPUT"
+          grep -Fq "$VERSION" <<< "$VERSION_OUTPUT"
           ./dist/cli-linux-x64/bin/opencode --help > /tmp/expert-agent-opencode-help.txt
           grep -q "expert-agent <subcommand>" /tmp/expert-agent-opencode-help.txt
           ! grep -qi "opencode" /tmp/expert-agent-opencode-help.txt
