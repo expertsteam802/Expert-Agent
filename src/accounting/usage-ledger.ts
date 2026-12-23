@@ -119,6 +119,9 @@ export function resumeUsageSync(): void {
   scheduleSync(250)
 }
 
+// Also resume from the compiled engine entrypoints, which do not pass through src/index.ts.
+resumeUsageSync()
+
 export async function recordUsageEvent(input: UsageEventInput): Promise<void> {
   const resolvedProject = input.projectId || projectId()
   if (!resolvedProject) throw new Error("EXPERT_AGENT_PROJECT_ID is required; refusing to discard provider usage")
