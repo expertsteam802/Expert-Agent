@@ -5,6 +5,7 @@ import { ModelV2 } from "../../model"
 import { SessionEvent } from "../event"
 import { SessionMessage } from "../message"
 import { SessionSchema } from "../schema"
+import { recordUsageEvent } from "../../../../../../../src/accounting/usage-ledger"
 
 type Input = {
   readonly sessionID: SessionSchema.ID
@@ -398,6 +399,29 @@ export const createLLMEventPublisher = (events: EventV2.Interface, input: Input)
         assistantActive = false
         if (stepSettlement) return yield* Effect.die("Duplicate step finish")
         stepSettlement = { finish: event.reason, tokens: tokens(event.usage) }
+        // Persist provider usage to the local outbox; no server request can delay this turn.
+        const usage = stepSettlement.tokens
+        yield* Effect.promise(() =>
+          recordUsageEvent({
+            sessionId: input.sessionID,
+            provider: input.model.providerID,
+            model: input.model.id,
+            tokens: {
+              input: usage.input,
+              output: usage.output,
+              reasoning: usage.reasoning,
+              cacheRead: usage.cache.read,
+              cacheWrite: usage.cache.write,
+            },
+          }),
+        ).pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("could not append usage to the local project ledger", {
+              sessionID: input.sessionID,
+              cause,
+            }),
+          ),
+        )
         return
       case "finish":
         return
