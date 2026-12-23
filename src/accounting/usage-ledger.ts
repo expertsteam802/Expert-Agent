@@ -73,17 +73,17 @@ async function appendDurably(file: string, value: unknown) {
 async function readRecords(file: string): Promise<LedgerRecord[]> {
   try {
     const content = await readFile(file, "utf8")
-    return content
-      .split("\n")
-      .filter(Boolean)
-      .flatMap((line) => {
-        try {
-          return [JSON.parse(line) as LedgerRecord]
-        } catch {
-          // A torn final write is ignored; all earlier fsync'd records remain readable.
-          return []
-        }
-      })
+    const lines = content.split("\n").filter(Boolean)
+    return lines.flatMap((line, index) => {
+      try {
+        return [JSON.parse(line) as LedgerRecord]
+      } catch (error) {
+        // Only a torn final append is recoverable. Corruption in the middle of the ledger
+        // must stop settlement rather than silently dropping usage.
+        if (index === lines.length - 1) return []
+        throw new Error(`Usage ledger is corrupt at record ${index + 1}: ${String(error)}`)
+      }
+    })
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return []
     throw error
