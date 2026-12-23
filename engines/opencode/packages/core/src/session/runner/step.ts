@@ -18,7 +18,7 @@ import { SessionUsage } from "../usage.js"
 import { SessionRunnerModel } from "./model.js"
 import { createStreamEventPublisher } from "./publish-stream-event.js"
 import { SessionRunnerRetry } from "./retry.js"
-import { recordUsageEvent } from "../../../../../../../src/accounting/usage-ledger"
+import { recordUsageEvent } from "../usage-ledger.js"
 
 export type Outcome = Data.TaggedEnum<{
   Completed: { readonly needsContinuation: boolean }
