@@ -115,6 +115,10 @@ function scheduleSync(delay = 1500) {
   syncTimer.unref?.()
 }
 
+export function resumeUsageSync(): void {
+  scheduleSync(250)
+}
+
 export async function recordUsageEvent(input: UsageEventInput): Promise<void> {
   const resolvedProject = input.projectId || projectId()
   if (!resolvedProject) return
