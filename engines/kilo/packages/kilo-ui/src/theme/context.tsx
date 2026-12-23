@@ -1,6 +1,6 @@
 // Copy of @opencode-ai/ui/theme/context.tsx with two changes:
-// 1. Imports DEFAULT_THEMES from our local default-themes (which includes Kilo themes)
-// 2. Default theme changed from "oc-1" to "kilo"
+// 1. Imports DEFAULT_THEMES from our local default-themes (which includes Expert Agent theme)
+// 2. Default theme changed to the ExpertsTeam blue "expert-agent" theme
 import { onMount, onCleanup, createEffect } from "solid-js"
 import { createStore } from "solid-js/store"
 import type { DesktopTheme } from "@opencode-ai/ui/theme/types"
@@ -10,13 +10,13 @@ import { createSimpleContext } from "@opencode-ai/ui/context/helper"
 
 export type ColorScheme = "light" | "dark" | "system"
 
-const DEFAULT_THEME_ID = "kilo"
+const DEFAULT_THEME_ID = "expert-agent"
 
 const STORAGE_KEYS = {
-  THEME_ID: "opencode-theme-id",
+  THEME_ID: "expert-agent-theme-id",
   COLOR_SCHEME: "opencode-color-scheme",
-  THEME_CSS_LIGHT: "opencode-theme-css-light",
-  THEME_CSS_DARK: "opencode-theme-css-dark",
+  THEME_CSS_LIGHT: "expert-agent-theme-css-light",
+  THEME_CSS_DARK: "expert-agent-theme-css-dark",
 } as const
 
 const THEME_STYLE_ID = "oc-theme"
