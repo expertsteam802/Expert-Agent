@@ -5,7 +5,7 @@ import { ModelV2 } from "../../model"
 import { SessionEvent } from "../event"
 import { SessionMessage } from "../message"
 import { SessionSchema } from "../schema"
-import { recordUsageEvent } from "../../../../../../../src/accounting/usage-ledger"
+import { recordUsageEvent } from "../usage-ledger"
 
 type Input = {
   readonly sessionID: SessionSchema.ID
