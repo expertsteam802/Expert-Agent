@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import { getUsageSummary, recordUsageEvent, settleProjectUsage } from "../src/accounting/usage-ledger"
+import { getUsageSummary, recordUsageEvent, settleProjectUsage, syncPendingUsage } from "../src/accounting/usage-ledger"
 
 let directory = ""
 const original = {
@@ -60,6 +60,27 @@ describe("Expert Agent local usage ledger", () => {
     expect(summary.eventCount).toBe(2)
     expect(summary.tokens.input).toBe(30)
     expect(summary.tokens.output).toBe(12)
+  })
+
+
+  test("uploads provisional batches and acknowledges them idempotently", async () => {
+    process.env.EXPERT_AGENT_USAGE_API_BASE_URL = "https://expertsteam.test"
+    process.env.EXPERT_AGENT_ACCESS_TOKEN = "session-token"
+    const originalFetch = globalThis.fetch
+    let requests = 0
+    globalThis.fetch = (async () => {
+      requests += 1
+      return Response.json({ accepted: 1, provisional: true })
+    }) as typeof fetch
+    try {
+      await recordUsageEvent({ provider: "kilo-gateway", model: "free-model", tokens: { input: 3, output: 2 } })
+      await syncPendingUsage()
+      const summary = await getUsageSummary()
+      expect(requests).toBe(1)
+      expect(summary.pendingCount).toBe(0)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
   })
 
   test("refuses settlement without explicit confirmation", async () => {
