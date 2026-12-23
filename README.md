@@ -34,6 +34,23 @@ cd engines/kilo && bun install --frozen-lockfile
 
 The root selector tests are run with `bun test ./test`. CI separately installs and typechecks each engine.
 
+## Project usage accounting
+
+Both engines write normalized provider-turn usage to the same durable, append-only local ledger before the turn is considered complete. The write is local; generation does not wait for the billing API. A background outbox uploads batches to the DevStudio usage endpoint and records acknowledgements separately so retries are idempotent. Pending records are retried on the next Expert Agent launch.
+
+The terminal runtime supplies these session-scoped variables:
+
+- `EXPERT_AGENT_PROJECT_ID` — DevStudio project UUID.
+- `EXPERT_AGENT_SESSION_ID` — terminal session UUID.
+- `EXPERT_AGENT_ACCESS_TOKEN` — short-lived terminal session credential; never use a Supabase service-role key here.
+- `EXPERT_AGENT_USAGE_API_BASE_URL` — ExpertsTeam site origin.
+- `EXPERT_AGENT_PROJECT_DIR` — mounted project directory.
+- `EXPERT_AGENT_LEDGER_DIR` — durable ledger directory, preferably on persistent project storage.
+
+The ledger contains provider/model identifiers, token counts, timestamps, and optional provider-reported cost metadata. It does not store prompts or generated source content. Server-side pricing is authoritative; client cost metadata is informational only. A settlement must explicitly confirm the project and must not proceed while any event remains unacknowledged.
+
+**Important runtime requirement:** `EXPERT_AGENT_LEDGER_DIR` must be mounted to storage that survives deletion of an InstaBox machine, or the terminal shutdown path must checkpoint the ledger to the server before deleting that machine. A machine-local path alone is not a crash-safe project ledger.
+
 ## Branding and compatibility
 
 The executable and product-facing terminal identity are `expert-agent` / **Expert Agent**. The Kilo and OpenCode internals retain their original package identities, provider IDs, environment variables, protocol schemas, storage identifiers, and compatibility APIs where changing them would break existing functionality. Kilo-specific free gateway and search behavior remains in the Kilo engine.
