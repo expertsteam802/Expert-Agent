@@ -80,7 +80,7 @@ async function readRecords(file: string): Promise<LedgerRecord[]> {
       } catch (error) {
         // Only a torn final append is recoverable. Corruption in the middle of the ledger
         // must stop settlement rather than silently dropping usage.
-        if (index === lines.length - 1) return []
+        if (index === lines.length - 1 && !content.endsWith("\n")) return []
         throw new Error(`Usage ledger is corrupt at record ${index + 1}: ${String(error)}`)
       }
     })
