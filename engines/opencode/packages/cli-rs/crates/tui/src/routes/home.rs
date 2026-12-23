@@ -6,23 +6,20 @@ use super::RouteView;
 
 use crate::prelude::*;
 
-// Full-size, four-row Expert Agent wordmark. Keep the split-color layout and
-// original home-screen footprint: EXPERT on the muted left, AGENT on the bright right.
+// Full-size Expert Agent ASCII logo. Each character uses the original four-column
+// block-letter footprint; EXPERT and AGENT retain the split muted/bright treatment.
 pub(crate) const LOGO_LEFT: [&str; 4] = [
-    "█▀▀ █ █ █▀█ █▀▀ █▀█ ▀█▀",
-    "█▀   █   █▀█ █▀  █▀█  █ ",
-    "█▄▄   █  █▀▀ █▄▄ █▀▀  █ ",
-    "▀▀▀ █ █ █   ▀▀▀ █ █  █ ",
+    "█▀▀█ █  █ █▀█ █▀▀█ █▀▀█ ▀▀█▀▀",
+    "█▄▄▄ ▀██▀ █▀█ █▄▄█ █▄▄█   █  ",
+    "█▀▀  ▄██▄ █▀▀ █▀█▄ █▀█▄   █  ",
+    "█▄▄█ █  █ █   █  █ █  █   █  ",
 ];
 pub(crate) const LOGO_RIGHT: [&str; 4] = [
-    "▄█▄ █▀▀ █▀▀ █ █ ▀█▀",
-    "█ █ █   █▀  ███  █ ",
-    "█▀█ █▄█ █▄▄ █ █  █ ",
-    "█ █ ▀▀▀ ▀▀▀ █ █  █ ",
+    "▄█▄ █▀▀▀ █▀▀█ █  █ ▀▀█▀▀",
+    "█ █ █    █▄▄█ ██ █   █  ",
+    "█▀█ █ ▄█ █▀▀█ █ ██   █  ",
+    "█ █ █▄▄█ █  █ █  █   █  ",
 ];
-// Narrow-terminal fallback: compact EA monogram, preserving the existing 4-row slot.
-pub(crate) const GO_RIGHT: [&str; 4] = ["       ", "█▀█ ▄█▄", "█▀█ █ █", "█ █ █▀█"];
-
 pub struct Home {
     root: View,
     logo: View,
@@ -150,15 +147,9 @@ pub(crate) fn paint_logo(app: &App, logo: &View, theme: &Theme, width: u16, heig
         }
         logo.add(&row);
     };
-    if height < 12 {
-        return;
-    }
-    if width < 22 {
-        GO_RIGHT[1..].iter().for_each(|right| line(None, Some(right)));
-        return;
-    }
-    if width < 44 {
-        LOGO_LEFT[1..].iter().for_each(|left| line(Some(left), None));
+    // Always paint the ASCII mark; compact terminals must not replace it with a tiny monogram.
+    if width < 60 {
+        LOGO_LEFT.iter().for_each(|left| line(Some(left), None));
         LOGO_RIGHT.iter().for_each(|right| line(None, Some(right)));
         return;
     }
