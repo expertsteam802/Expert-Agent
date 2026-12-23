@@ -51,6 +51,8 @@ The ledger contains provider/model identifiers, token counts, timestamps, and op
 
 **Important runtime requirement:** `EXPERT_AGENT_LEDGER_DIR` must be mounted to storage that survives deletion of an InstaBox machine, or the terminal shutdown path must checkpoint the ledger to the server before deleting that machine. A machine-local path alone is not a crash-safe project ledger.
 
+**Settlement rollout boundary:** the current implementation records and synchronizes provisional usage and checkpoints unacknowledged events before InstaBox deletion. The final credit settlement endpoint and DevStudio **Finish Project** confirmation UI must remain disabled until server-side model rates and the credits-per-currency conversion are configured. Do not charge using client-reported cost.
+
 ## Branding and compatibility
 
 The executable and product-facing terminal identity are `expert-agent` / **Expert Agent**. The Kilo and OpenCode internals retain their original package identities, provider IDs, environment variables, protocol schemas, storage identifiers, and compatibility APIs where changing them would break existing functionality. Kilo-specific free gateway and search behavior remains in the Kilo engine.
