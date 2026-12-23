@@ -225,7 +225,12 @@ export async function settleProjectUsage(confirm: boolean): Promise<unknown> {
   const id = projectId()
   if (!baseUrl || !token || !id) throw new Error("Project settlement is not configured for this session")
 
-  await syncPendingUsage()
+  for (let attempt = 0; attempt < 12; attempt++) {
+    await syncPendingUsage()
+    const current = await getUsageSummary(id)
+    if (current.pendingCount === 0) break
+    await new Promise((resolve) => setTimeout(resolve, Math.min(1000 * 2 ** attempt, 15000)))
+  }
   const summary = await getUsageSummary(id)
   if (summary.pendingCount > 0) {
     throw new Error(`Cannot settle yet: ${summary.pendingCount} usage events have not reached the server`)
