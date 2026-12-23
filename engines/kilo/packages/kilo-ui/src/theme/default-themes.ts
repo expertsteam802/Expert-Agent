@@ -23,11 +23,14 @@ export {
 } from "@opencode-ai/ui/theme/default-themes"
 
 export const expertAgentTheme = kiloJson as DesktopTheme
-export const kiloVscodeTheme = kiloVscodeJson as DesktopTheme
+// Compatibility alias for existing internal imports; the visible theme is branded Expert Agent.
+export const kiloTheme = expertAgentTheme
+export const expertAgentClassicTheme = { ...kiloVscodeJson, name: "Expert Agent Classic", id: "expert-agent-classic" } as DesktopTheme
+export const kiloVscodeTheme = expertAgentClassicTheme
 
 export const KILO_THEMES: Record<string, DesktopTheme> = {
   "expert-agent": expertAgentTheme,
-  "kilo-vscode": kiloVscodeTheme,
+  "expert-agent-classic": expertAgentClassicTheme,
 }
 
 // Override DEFAULT_THEMES: Expert Agent theme first, then upstream
