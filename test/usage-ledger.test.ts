@@ -48,7 +48,7 @@ describe("Expert Agent local usage ledger", () => {
     expect(summary.eventCount).toBe(1)
     expect(summary.pendingCount).toBe(1)
     expect(summary.tokens).toEqual({ input: 120, output: 40, reasoning: 10, cacheRead: 8, cacheWrite: 2 })
-    expect(summary.lastEventId).toBeString()
+    expect(typeof summary.lastEventId).toBe("string")
     expect(summary.ledgerHash).toHaveLength(64)
   })
 
