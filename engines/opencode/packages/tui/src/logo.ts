@@ -1,35 +1,13 @@
+// Readable Expert Agent wordmark is rendered by component/logo.tsx.
+// Keep compatibility exports empty so no legacy OpenCode/Go mark is drawn.
 export const logo = {
-  left: [
-    "                                     ",
-    "█████  █   █  █████  █████  █████  █████",
-    "█      █   █  █   █  █      █      █",
-    "████   █████  █████  █████  █████  █████",
-    "█      █   █  █      █          █      █",
-    "█████  █   █  █      █████  █████  █████",
-  ],
-  right: [
-    "                               ",
-    "  ███   █████  ████  █████  █████",
-    " █   █  █      █   █ █      █",
-    " █████  ████   ████  ████   ████",
-    " █   █  █      █  █  █      █",
-    " █   █  █████  █   █ █████  █████",
-  ],
+  left: [] as string[],
+  right: [] as string[],
 }
 
-// Compact 5×5 Expert Agent monogram. Keep this square so it remains legible
-// in narrow terminal panes and scrollback banners.
-export const brandMark = [
-  "█████",
-  "█    ",
-  "████ ",
-  "█    ",
-  "█████",
-]
+export const brandMark: string[] = []
 
-// Keep the previous export name for any downstream TUI imports, but render
-// the Expert Agent mark instead of the upstream Go mark.
 export const go = {
-  left: brandMark,
-  right: brandMark,
+  left: [] as string[],
+  right: [] as string[],
 }
