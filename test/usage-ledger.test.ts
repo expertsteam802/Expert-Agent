@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { getUsageSummary, recordUsageEvent, settleProjectUsage, syncPendingUsage } from "../engines/opencode/packages/core/src/session/usage-ledger"
+import { recordUsageEvent as recordKiloUsageEvent } from "../engines/kilo/packages/core/src/session/usage-ledger"
 
 let directory = ""
 const original = {
@@ -50,6 +51,15 @@ describe("Expert Agent local usage ledger", () => {
     expect(summary.tokens).toEqual({ input: 120, output: 40, reasoning: 10, cacheRead: 8, cacheWrite: 2 })
     expect(typeof summary.lastEventId).toBe("string")
     expect(summary.ledgerHash).toHaveLength(64)
+  })
+
+  test("OpenCode and Kilo write compatible events to the same project ledger", async () => {
+    await recordUsageEvent({ provider: "openai", model: "model-a", tokens: { input: 10, output: 5 } })
+    await recordKiloUsageEvent({ provider: "kilo-gateway", model: "free-model", tokens: { input: 7, output: 3 } })
+    const summary = await getUsageSummary()
+    expect(summary.eventCount).toBe(2)
+    expect(summary.tokens.input).toBe(17)
+    expect(summary.tokens.output).toBe(8)
   })
 
   test("aggregates usage across provider turns for the project", async () => {
