@@ -22,15 +22,15 @@ export {
   auraTheme,
 } from "@opencode-ai/ui/theme/default-themes"
 
-export const kiloTheme = kiloJson as DesktopTheme
+export const expertAgentTheme = kiloJson as DesktopTheme
 export const kiloVscodeTheme = kiloVscodeJson as DesktopTheme
 
 export const KILO_THEMES: Record<string, DesktopTheme> = {
-  kilo: kiloTheme,
+  "expert-agent": expertAgentTheme,
   "kilo-vscode": kiloVscodeTheme,
 }
 
-// Override DEFAULT_THEMES: Kilo themes first, then upstream
+// Override DEFAULT_THEMES: Expert Agent theme first, then upstream
 export const DEFAULT_THEMES: Record<string, DesktopTheme> = {
   ...KILO_THEMES,
   ...UPSTREAM_THEMES,
