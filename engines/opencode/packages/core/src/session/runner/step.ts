@@ -18,6 +18,7 @@ import { SessionUsage } from "../usage.js"
 import { SessionRunnerModel } from "./model.js"
 import { createStreamEventPublisher } from "./publish-stream-event.js"
 import { SessionRunnerRetry } from "./retry.js"
+import { recordUsageEvent } from "../../../../../../../src/accounting/usage-ledger"
 
 export type Outcome = Data.TaggedEnum<{
   Completed: { readonly needsContinuation: boolean }
@@ -386,7 +387,31 @@ export const make = Effect.gen(function* () {
                     .pipe(Effect.orElseSucceed(() => undefined))
               : undefined
           const usage = record.finish ? SessionUsage.record(record.finish.usage, input.model.cost) : undefined
-          if (usage) yield* Effect.annotateCurrentSpan("opencode.usage.cost_usd", usage.cost)
+          if (usage) {
+            yield* Effect.annotateCurrentSpan("opencode.usage.cost_usd", usage.cost)
+            // Persist locally before leaving the provider step. Network billing is never awaited here.
+            yield* Effect.promise(() =>
+              recordUsageEvent({
+                sessionId: input.sessionID,
+                provider: input.model.ref.providerID,
+                model: input.model.ref.id,
+                tokens: {
+                  input: usage.tokens.input,
+                  output: usage.tokens.output,
+                  reasoning: usage.tokens.reasoning,
+                  cacheRead: usage.tokens.cache.read,
+                  cacheWrite: usage.tokens.cache.write,
+                },
+              }),
+            ).pipe(
+              Effect.catchCause((cause) =>
+                Effect.logWarning("could not append usage to the local project ledger", {
+                  sessionID: input.sessionID,
+                  cause,
+                }),
+              ),
+            )
+          }
           if (record.failure) yield* publisher.publishStepFailure({ ...usage, snapshot, files })
           if (record.finish && usage && !record.failure)
             yield* bus.publish(SessionEvent.Step.Ended, {
