@@ -4,10 +4,8 @@ import { spawn } from "node:child_process"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { resolveEngine } from "./engine"
-import { resumeUsageSync } from "./accounting/usage-ledger"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-resumeUsageSync()
 const args = process.argv.slice(2)
 let requested = process.env.EXPERT_AGENT_ENGINE
 
