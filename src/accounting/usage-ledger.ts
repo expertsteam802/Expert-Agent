@@ -209,7 +209,7 @@ export async function getUsageSummary(targetProjectId = projectId()): Promise<Us
     summaryTokens.cacheRead! += event.tokens.cacheRead || 0
     summaryTokens.cacheWrite! += event.tokens.cacheWrite || 0
   }
-  const canonical = events.map((event) => JSON.stringify(event)).join("\n")
+  const canonical = events.map((event) => event.eventId).sort().join("\n")
   return {
     projectId: targetProjectId,
     sessionId: sessionId(),
