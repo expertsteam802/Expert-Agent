@@ -121,7 +121,7 @@ export function resumeUsageSync(): void {
 
 export async function recordUsageEvent(input: UsageEventInput): Promise<void> {
   const resolvedProject = input.projectId || projectId()
-  if (!resolvedProject) return
+  if (!resolvedProject) throw new Error("EXPERT_AGENT_PROJECT_ID is required; refusing to discard provider usage")
   const event: LedgerEvent = {
     ...input,
     type: "usage",
