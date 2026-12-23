@@ -6,11 +6,22 @@ use super::RouteView;
 
 use crate::prelude::*;
 
-pub(crate) const LOGO_LEFT: [&str; 4] =
-    ["                   ", "█▀▀█ █▀▀█ █▀▀█ █▀▀▄", "█__█ █__█ █^^^ █__█", "▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀~~▀"];
-pub(crate) const LOGO_RIGHT: [&str; 4] =
-    ["             ▄     ", "█▀▀▀ █▀▀█ █▀▀█ █▀▀█", "█___ █__█ █__█ █^^^", "▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"];
-pub(crate) const GO_RIGHT: [&str; 4] = ["    ", "█▀▀█", "█__█", "▀▀▀▀"];
+// Full-size, four-row Expert Agent wordmark. Keep the split-color layout and
+// original home-screen footprint: EXPERT on the muted left, AGENT on the bright right.
+pub(crate) const LOGO_LEFT: [&str; 4] = [
+    "█▀▀ █ █ █▀█ █▀▀ █▀█ ▀█▀",
+    "█▀   █   █▀█ █▀  █▀█  █ ",
+    "█▄▄   █  █▀▀ █▄▄ █▀▀  █ ",
+    "▀▀▀ █ █ █   ▀▀▀ █ █  █ ",
+];
+pub(crate) const LOGO_RIGHT: [&str; 4] = [
+    "▄█▄ █▀▀ █▀▀ █ █ ▀█▀",
+    "█ █ █   █▀  ███  █ ",
+    "█▀█ █▄█ █▄▄ █ █  █ ",
+    "█ █ ▀▀▀ ▀▀▀ █ █  █ ",
+];
+// Narrow-terminal fallback: compact EA monogram, preserving the existing 4-row slot.
+pub(crate) const GO_RIGHT: [&str; 4] = ["       ", "█▀█ ▄█▄", "█▀█ █ █", "█ █ █▀█"];
 
 pub struct Home {
     root: View,
